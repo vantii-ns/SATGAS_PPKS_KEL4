@@ -1,69 +1,63 @@
-# CodeIgniter 4 Application Starter
+cara menjalankan project backend nya
+ 1. kalian membuat file .env
+ 2.  menginstall composer berikut perintahnya: composer install
+ 3. masukan kodingan berikut agar dapat terhubung dengan database:
 
-## What is CodeIgniter?
+ CI_ENVIRONMENT = development
 
-CodeIgniter is a PHP full-stack web framework that is light, fast, flexible and secure.
-More information can be found at the [official site](https://codeigniter.com).
+database.default.hostname = localhost
+database.default.database = ppks
+database.default.username = root
+database.default.password = 
+database.default.DBDriver = MySQLi
+database.default.port = 3306
 
-This repository holds a composer-installable app starter.
-It has been built from the
-[development repository](https://github.com/codeigniter4/CodeIgniter4).
+4. lalu cara menjalankannya adalah: php spark serve
+5. cara melakukan pengetesan apakah backend sudah terhubung dengan database.
+jalankan perintah berikut di postman
+GET http://localhost:8080/api/v1/master/form-options
+lalu kalian ada di bagian params, lalu send hasil harus 
 
-More information about the plans for version 4 can be found in [CodeIgniter 4](https://forum.codeigniter.com/forumdisplay.php?fid=28) on the forums.
+    "status": "success",
+    "message": "Data opsi formulir berhasil dimuat.",
+    "data": {menampilkan datanya} dan lain lain
 
-You can read the [user guide](https://codeigniter.com/user_guide/)
-corresponding to the latest version of the framework.
-
-## Installation & updates
-
-`composer create-project codeigniter4/appstarter` then `composer update` whenever
-there is a new release of the framework.
-
-When updating, check the release notes to see if there are any changes you might need to apply
-to your `app` folder. The affected files can be copied or merged from
-`vendor/codeigniter4/framework/app`.
-
-## Setup
-
-Copy `env` to `.env` and tailor for your app, specifically the baseURL
-and any database settings.
-
-## Important Change with index.php
-
-`index.php` is no longer in the root of the project! It has been moved inside the *public* folder,
-for better security and separation of components.
-
-This means that you should configure your web server to "point" to your project's *public* folder, and
-not to the project root. A better practice would be to configure a virtual host to point there. A poor practice would be to point your web server to the project root and expect to enter *public/...*, as the rest of your logic and the
-framework are exposed.
-
-**Please** read the user guide for a better explanation of how CI4 works!
-
-## Repository Management
-
-We use GitHub issues, in our main repository, to track **BUGS** and to track approved **DEVELOPMENT** work packages.
-We use our [forum](http://forum.codeigniter.com) to provide SUPPORT and to discuss
-FEATURE REQUESTS.
-
-This repository is a "distribution" one, built by our release preparation script.
-Problems with it can be raised on our forum, or as issues in the main repository.
-
-## Server Requirements
-
-PHP version 8.2 or higher is required, with the following extensions installed:
-
-- [intl](http://php.net/manual/en/intl.requirements.php)
-- [mbstring](http://php.net/manual/en/mbstring.installation.php)
-
-> [!WARNING]
-> - The end of life date for PHP 7.4 was November 28, 2022.
-> - The end of life date for PHP 8.0 was November 26, 2023.
-> - The end of life date for PHP 8.1 was December 31, 2025.
-> - If you are still using below PHP 8.2, you should upgrade immediately.
-> - The end of life date for PHP 8.2 will be December 31, 2026.
-
-Additionally, make sure that the following extensions are enabled in your PHP:
-
-- json (enabled by default - don't turn it off)
-- [mysqlnd](http://php.net/manual/en/mysqlnd.install.php) if you plan to use MySQL
-- [libcurl](http://php.net/manual/en/curl.requirements.php) if you plan to use the HTTP\CURLRequest library
+STRUKTUR FOLDER BACKEND
+backend-ppks/app/
+├── Config/
+│   ├── Cors.php                  # Mengizinkan akses API dari frontend React (localhost:5173)
+│   └── Routes.php                # Daftar seluruh endpoint API (/api/...)
+├── Filters/
+│   ├── AuthFilter.php            # Validasi token JWT untuk rute internal (Admin & Pendamping)
+│   └── RoleFilter.php            # Pembatasan hak akses (admin vs pendamping psikolog/hukum)
+├── Models/
+│   ├── LaporanModel.php          # Tabel: laporan (enkripsi kontak, generate nomor tiket)
+│   ├── TerlaporModel.php         # Tabel: terlapor
+│   ├── LampiranBuktiModel.php    # Tabel: lampiran_bukti
+│   ├── PetugasModel.php          # Tabel: petugas
+│   ├── ProfilPendampingModel.php # Tabel: profil_pendamping
+│   ├── VerifikasiModel.php       # Tabel: verifikasi_laporan
+│   ├── RiwayatStatusModel.php    # Tabel: riwayat_status_laporan
+│   ├── DistribusiModel.php       # Tabel: distribusi_rujukan
+│   ├── PendampinganModel.php     # Tabel: pendampingan
+│   ├── CatatanSesiModel.php      # Tabel: catatan_pendampingan
+│   ├── RuangChatModel.php        # Tabel: ruang_chat
+│   ├── PesanChatModel.php        # Tabel: pesan_chat_privat
+│   ├── HasilPenangananModel.php  # Tabel: hasil_penanganan
+│   ├── AuditAktivitasModel.php   # Tabel: audit_aktivitas
+│   ├── EksporReportModel.php     # Tabel: ekspor_report
+│   ├── NotifikasiModel.php       # Tabel: riwayat_notifikasi
+│   ├── MasterKejadianModel.php   # Tabel: master_jenis_kejadian
+│   ├── MasterLokasiModel.php     # Tabel: master_lokasi_kampus
+│   ├── ArtikelPanduanModel.php   # Tabel: artikel_panduan
+│   └── FaqBantuanModel.php       # Tabel: faq_bantuan
+└── Controllers/
+    └── Api/
+        ├── AuthController.php          # UC-05: Login internal & pemulihan kata sandi
+        ├── PublikController.php        # UC-01: Data master jenis kejadian, lokasi, artikel, FAQ
+        ├── LaporanController.php       # UC-02, UC-03, UC-06: Buat laporan, lacak tiket, kelola laporan
+        ├── VerifikasiController.php    # UC-07, UC-08, UC-09, UC-11: Verifikasi, rujukan, status, hasil
+        ├── PendampinganController.php  # UC-10, UC-16, UC-17, UC-18: Kasus saya, sesi, catatan rahasia
+        ├── ChatController.php          # UC-04: Ruang chat & pesan privat (terpisah admin vs pendamping)
+        ├── PenggunaController.php      # UC-12: Kelola akun petugas & hak akses (khusus Admin)
+        └── StatistikController.php     # UC-13, UC-14, UC-15: Dashboard, peta agregat, & ekspor report
