@@ -262,8 +262,8 @@
 .zone-card p{font-size:8px;display:flex;align-items:center;gap:6px}
 .zone-card>div>span{display:block;font-size:7px;line-height:1.45;color:var(--text);margin-top:8px}
 
-.modal-overlay{position:fixed;z-index:50;inset:0;background:rgba(5,35,27,.88);display:grid;place-items:center}
-.wizard{width:min(1040px,92vw);height:min(700px,90vh);background:#fff;border-radius:19px;overflow:hidden;display:grid;grid-template-columns:310px 1fr;position:relative;box-shadow:0 30px 80px rgba(0,20,14,.4)}
+.modal-overlay{position:fixed;z-index:50;inset:0;background:rgba(5,35,27,.88);display:grid;place-items:center;overflow-y:auto}
+.wizard{width:min(1040px,92vw);max-height:calc(100vh - 48px);background:#fff;border-radius:19px;overflow:hidden;display:grid;grid-template-columns:310px 1fr;position:relative;box-shadow:0 30px 80px rgba(0,20,14,.4)}
 .wizard-close{position:absolute;right:16px;top:14px;border:0;background:#f2f5f3;color:#788982;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;z-index:4}
 .wizard-side{background:linear-gradient(150deg,#0c4937,#17684f);color:#fff;padding:25px 25px 20px;display:flex;flex-direction:column}
 .brand-light .brand-mark{background:#fff;color:var(--green);box-shadow:none}
@@ -281,10 +281,10 @@
 .stepper span{font-size:9px;font-weight:600}
 .stepper small{display:block;font-size:6px;letter-spacing:.13em;margin-bottom:1px;opacity:.65}
 .wizard-safe{margin-top:auto;padding:11px;background:rgba(255,255,255,.07);border-radius:8px;font-size:7px;line-height:1.5;color:#b8d2c7;display:flex;gap:8px}
-.wizard-main{display:grid;grid-template-rows:4px 1fr 70px;min-width:0}
+.wizard-main{display:grid;grid-template-rows:4px 1fr 70px;min-width:0;min-height:0}
 .wizard-progress{background:#edf0ee}
 .wizard-progress i{height:100%;display:block;background:var(--gold-dark);transition:.3s}
-.wizard-content{padding:35px 47px 20px;overflow:auto}
+.wizard-content{padding:35px 47px 20px;overflow-y:auto;max-height:calc(100vh - 48px - 4px - 70px)}
 .wizard-content h2{font:700 23px Manrope;margin:6px 0}
 .step-lead{font-size:10px;color:var(--text);line-height:1.55;max-width:540px}
 .wizard-footer{border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;padding:0 47px}
@@ -800,3 +800,33 @@
 .form-alert{display:flex;align-items:center;gap:.5rem;padding:.65rem .9rem;border-radius:.6rem;font-size:.8rem;font-weight:500;margin:.5rem 0}
 .form-alert.success{background:#e9f7f1;color:var(--green)}
 .form-alert.error{background:#fdf0f0;color:var(--risk)}
+
+/* ============================================================
+   GLOBAL MODAL/DRAWER SCROLL LOCK ENHANCEMENT
+   ============================================================ */
+body.modal-open{overflow:hidden!important}
+.article-modal{padding:20px;overflow-y:auto}
+.success-card{max-height:calc(100vh - 48px);overflow-y:auto}
+
+/* Internal drawer/audit drawer overflow fix */
+.internal-card.detail-actions{max-height:calc(100vh - 150px);overflow-y:auto}
+
+/* Mobile responsive overflow fixes */
+@media(max-width:900px){
+.wizard-content{padding:20px 15px;max-height:calc(100vh - 48px - 4px - 60px)}
+}
+
+
+/* ============================================================
+   Wizard footer � error server inline
+   ============================================================ */
+.wizard-footer{border-top:1px solid var(--border);display:flex;align-items:center;padding:0 47px;gap:12px}
+.wizard-footer>div{flex:1;min-width:0}
+.wizard-footer>div .form-alert{margin:0;font-size:.72rem;padding:.45rem .75rem}
+
+/* Clipboard toast sticky di success-card */
+.success-card .form-alert.success{font-size:.8rem;text-align:left;border-radius:8px}
+
+/* msg-sender untuk chat pelapor publik */
+.msg-sender{display:block;font-size:.65rem;font-weight:700;color:var(--text);margin-bottom:.2rem;text-transform:uppercase;letter-spacing:.04em}
+

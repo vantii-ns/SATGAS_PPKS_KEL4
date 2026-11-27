@@ -51,17 +51,21 @@ class DistribusiModel extends Model
             ->findAll();
     }
 
-    // Semua kasus yang ditugaskan ke seorang pendamping (join laporan)
+    // Semua kasus yang ditugaskan ke seorang pendamping (join laporan + pendampingan)
     public function getKasusPendamping(int $idPetugas): array
     {
         $db = \Config\Database::connect();
         return $db->table('distribusi_rujukan dr')
             ->select('dr.*, l.nomor_tiket, l.status_laporan, l.tanggal_kejadian, l.jenis_kelamin,
-                      mj.nama_jenis, l.created_at AS laporan_dibuat')
+                      mj.nama_jenis, l.created_at AS laporan_dibuat,
+                      p.id_pendampingan, p.status_sesi, p.jenis_sesi, p.bidang_layanan,
+                      rc.id_ruang AS id_ruang_chat')
             ->join('laporan l', 'l.id_laporan = dr.id_laporan')
             ->join('master_jenis_kejadian mj', 'mj.id_jenis_kejadian = l.id_jenis_kejadian', 'left')
+            ->join('pendampingan p', 'p.id_penugasan = dr.id_penugasan', 'left')
+            ->join('ruang_chat rc', 'rc.id_penugasan = dr.id_penugasan AND rc.status_ruang = "aktif"', 'left')
             ->where('dr.id_petugas_tujuan', $idPetugas)
-            ->whereIn('dr.status_penugasan', ['ditugaskan', 'aktif'])
+            ->whereIn('dr.status_penugasan', ['ditugaskan', 'aktif', 'selesai'])
             ->orderBy('dr.tanggal_penugasan', 'DESC')
             ->get()
             ->getResultArray();

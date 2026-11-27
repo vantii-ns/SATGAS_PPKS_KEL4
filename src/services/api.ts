@@ -3,8 +3,12 @@
  *
  * Base URL : http://localhost:8080/api/v1
  * Auth     : Bearer token (dari AuthController::login) + cookie session
- * Fallback : jika request gagal / backend offline, semua fungsi melempar
- *            error dan pemanggil jatuh ke state simulasi lokal.
+ *
+ * Konvensi error:
+ *   - Semua fungsi melempar ApiError saat terjadi masalah.
+ *   - Pemanggil WAJIB menangkap error sendiri; tidak ada fallback diam di sini.
+ *   - ApiError.status === 0  → jaringan / backend offline.
+ *   - ApiError.status >= 400 → validasi / server error (pesan dari backend tersedia).
  */
 
 const BASE_URL = "http://localhost:8080/api/v1"
@@ -34,11 +38,13 @@ export class ApiError extends Error {
 async function request<T>(
   path: string,
   options: RequestInit = {},
+  extraHeaders: Record<string, string> = {},
 ): Promise<T> {
   const token = getToken()
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     ...(options.headers as Record<string, string> | undefined),
+    ...extraHeaders,
   }
   if (token) headers["Authorization"] = `Bearer ${token}`
 
@@ -50,7 +56,7 @@ async function request<T>(
       credentials: "include",
     })
   } catch {
-    throw new ApiError("Backend tidak terjangkau (offline).", 0)
+    throw new ApiError("Backend tidak terjangkau. Pastikan server berjalan di localhost:8080.", 0)
   }
 
   const body = (await res.json().catch(() => null)) as
@@ -59,7 +65,7 @@ async function request<T>(
 
   if (!res.ok) {
     throw new ApiError(
-      body?.message || `Request gagal (${res.status}).`,
+      body?.message || `Request gagal (HTTP ${res.status}).`,
       res.status,
     )
   }
@@ -67,22 +73,30 @@ async function request<T>(
 }
 
 // --------------------------------------------------------------------
-// 1. Publik / Pelapor
+// 1. Data Master Publik
 // --------------------------------------------------------------------
 
+export interface JenisKejadian {
+  id_jenis_kejadian: number
+  kode_jenis: string
+  nama_jenis: string
+  deskripsi_singkat: string
+  dasar_hukum?: string
+}
+
+export interface LokasiKampus {
+  id_lokasi: number
+  kampus: string
+  nama_area: string
+  kategori_zona: string
+  koordinat_agregat_lat?: number
+  koordinat_agregat_lng?: number
+  keterangan_zona?: string
+}
+
 export interface FormOptionsData {
-  jenis_kejadian: {
-    id_jenis_kejadian: number
-    kode_jenis: string
-    nama_jenis: string
-    deskripsi_singkat: string
-  }[]
-  lokasi_kampus: {
-    id_lokasi: number
-    kampus: string
-    nama_area: string
-    kategori_zona: string
-  }[]
+  jenis_kejadian: JenisKejadian[]
+  lokasi_kampus: LokasiKampus[]
   artikel_panduan: unknown[]
   faq_bantuan: { id_faq: number; pertanyaan: string; jawaban: string }[]
 }
@@ -92,16 +106,21 @@ export async function getFormOptions(): Promise<FormOptionsData> {
   return res.data
 }
 
-/** Payload laporan baru sesuai LaporanController::kirim */
+// --------------------------------------------------------------------
+// 2. Pelaporan Publik
+// --------------------------------------------------------------------
+
+/** Payload sesuai LaporanController::kirim — semua field wajib tercantum */
 export interface LaporanPayload {
   metode_pelaporan: "anonim_terlindungi"
   peran_pelapor: "korban" | "saksi"
+  /** Kolom: jenis_kelamin di tabel laporan */
   jenis_kelamin: "perempuan" | "laki_laki" | "tidak_menyebutkan"
   nama_pelapor?: string
   email_pelapor: string
   no_hp_pelapor: string
   id_jenis_kejadian: number
-  tanggal_kejadian: string
+  tanggal_kejadian: string   // format YYYY-MM-DD
   perkiraan_waktu?: string
   id_lokasi?: number
   detail_lokasi_terbatas?: string
@@ -111,6 +130,7 @@ export interface LaporanPayload {
   terlapor: {
     kategori_terlapor: "mahasiswa" | "dosen" | "tendik" | "lainnya" | "tidak_diketahui"
     jenis_kelamin_terlapor: "perempuan" | "laki_laki" | "tidak_diketahui"
+    /** Wajib tidak kosong; boleh "Tidak diketahui" */
     identitas_diketahui: string
     deskripsi_tambahan?: string
   }[]
@@ -119,19 +139,43 @@ export interface LaporanPayload {
 export interface KirimLaporanResult {
   nomor_tiket: string
   kode_verifikasi_akses: string
+  /** Hanya tersedia saat backend mengembalikannya */
+  message?: string
 }
 
+/** Kirim laporan baru. Melempar ApiError jika gagal — tidak ada fallback simulasi. */
 export async function kirimLaporan(
   payload: LaporanPayload,
 ): Promise<KirimLaporanResult> {
-  const res = await request<KirimLaporanResult>("/laporan", {
+  return request<KirimLaporanResult>("/laporan", {
     method: "POST",
     body: JSON.stringify(payload),
   })
-  return res
 }
 
-/** Lacak berdasarkan nomor tiket + no HP (header X-Kode-Akses) */
+// --------------------------------------------------------------------
+// 3. Lacak Laporan Publik
+// --------------------------------------------------------------------
+
+export interface RiwayatStatusItem {
+  status_sebelumnya: string | null
+  status_baru: string
+  keterangan: string
+  created_at: string
+}
+
+export interface RuangChatPublik {
+  id_ruang: number
+  jenis_ruang: string
+  status_ruang: string
+}
+
+export interface RujukanAktif {
+  bidang_rujukan: string
+  status_penugasan: string
+  tanggal_penugasan: string
+}
+
 export interface LacakResult {
   laporan: {
     id_laporan: number
@@ -140,33 +184,66 @@ export interface LacakResult {
     jenis_kelamin: string
     status_laporan: string
     created_at: string
-    riwayat_status: {
-      status_sebelumnya: string | null
-      status_baru: string
-      keterangan: string
-      created_at: string
-    }[]
-    ruang_chat: { id_ruang: number; jenis_ruang: string; status_ruang: string }[]
-    rujukan_aktif: {
-      bidang_rujukan: string
-      status_penugasan: string
-      tanggal_penugasan: string
-    }[]
+    riwayat_status: RiwayatStatusItem[]
+    ruang_chat: RuangChatPublik[]
+    rujukan_aktif: RujukanAktif[]
   }
 }
 
+/** Lacak laporan. noHp dikirim via header X-Kode-Akses sesuai backend. */
 export async function lacakLaporan(
   nomorTiket: string,
   noHp: string,
 ): Promise<LacakResult> {
   return request<LacakResult>(
     `/laporan/lacak/${encodeURIComponent(nomorTiket)}`,
-    { headers: { "X-Kode-Akses": noHp } },
+    {},
+    { "X-Kode-Akses": noHp },
   )
 }
 
 // --------------------------------------------------------------------
-// 2. Autentikasi Internal
+// 4. Chat Pelapor Publik (endpoint baru)
+// --------------------------------------------------------------------
+
+export interface PesanPublikItem {
+  id_pesan: number
+  id_ruang: number
+  peran_pengirim: "pelapor" | "admin" | "pendamping"
+  nama_tampilan_pengirim: string
+  isi_pesan: string
+  is_read: number
+  created_at: string
+}
+
+/** Ambil riwayat pesan ruang admin_pelapor — tanpa login. */
+export async function getPesanPublik(
+  nomorTiket: string,
+  noHp: string,
+): Promise<PesanPublikItem[]> {
+  const res = await request<{ pesan: PesanPublikItem[] }>(
+    `/laporan/lacak/${encodeURIComponent(nomorTiket)}/pesan`,
+    {},
+    { "X-Kode-Akses": noHp },
+  )
+  return res.pesan
+}
+
+/** Kirim pesan dari sisi pelapor — tanpa login. */
+export async function kirimPesanPublik(
+  nomorTiket: string,
+  noHp: string,
+  isiPesan: string,
+): Promise<void> {
+  await request(
+    `/laporan/lacak/${encodeURIComponent(nomorTiket)}/pesan`,
+    { method: "POST", body: JSON.stringify({ isi_pesan: isiPesan }) },
+    { "X-Kode-Akses": noHp },
+  )
+}
+
+// --------------------------------------------------------------------
+// 5. Autentikasi Internal
 // --------------------------------------------------------------------
 
 export interface LoginResult {
@@ -217,7 +294,7 @@ export async function getMe(): Promise<MeResult> {
 }
 
 // --------------------------------------------------------------------
-// 3. Admin — Laporan & Verifikasi
+// 6. Admin — Laporan & Verifikasi
 // --------------------------------------------------------------------
 
 export interface LaporanItem {
@@ -253,12 +330,7 @@ export interface LaporanDetail extends LaporanItem {
     identitas_diketahui: string
     deskripsi_tambahan: string | null
   }[]
-  riwayat_status: {
-    status_sebelumnya: string | null
-    status_baru: string
-    keterangan: string
-    created_at: string
-  }[]
+  riwayat_status: RiwayatStatusItem[]
 }
 
 export async function getLaporanDetail(
@@ -296,7 +368,7 @@ export async function verifikasiLaporan(
 }
 
 // --------------------------------------------------------------------
-// 4. Admin — Rujukan
+// 7. Admin — Rujukan
 // --------------------------------------------------------------------
 
 export interface RujukanPayload {
@@ -311,11 +383,10 @@ export async function buatRujukan(
   idLaporan: number,
   payload: RujukanPayload,
 ): Promise<{ id_penugasan: number }> {
-  const res = await request<{ id_penugasan: number }>(
+  return request<{ id_penugasan: number }>(
     `/laporan/${idLaporan}/rujukan`,
     { method: "POST", body: JSON.stringify(payload) },
   )
-  return res
 }
 
 export interface PendampingItem {
@@ -338,7 +409,7 @@ export async function getPendampingByBidang(
 }
 
 // --------------------------------------------------------------------
-// 5. Admin — Statistik & Report
+// 8. Admin — Statistik & Report
 // --------------------------------------------------------------------
 
 export interface DashboardStat {
@@ -363,7 +434,7 @@ export async function eksporReport(
   periodeSelesai: string,
   format: "PDF" | "XLSX" = "PDF",
 ): Promise<EksporResult> {
-  const res = await request<EksporResult>("/statistik/report/ekspor", {
+  return request<EksporResult>("/statistik/report/ekspor", {
     method: "POST",
     body: JSON.stringify({
       periode_mulai: periodeMulai,
@@ -372,11 +443,10 @@ export async function eksporReport(
       anonimisasi: true,
     }),
   })
-  return res
 }
 
 // --------------------------------------------------------------------
-// 6. Chat (admin & pendamping)
+// 9. Chat Internal (admin & pendamping)
 // --------------------------------------------------------------------
 
 export interface RuangChatItem {
@@ -434,20 +504,28 @@ export async function kirimPesanRuang(
 }
 
 // --------------------------------------------------------------------
-// 7. Pendamping — Kasus & Sesi
+// 10. Pendamping — Kasus & Sesi
 // --------------------------------------------------------------------
 
 export interface KasusSayaItem {
   id_penugasan: number
   id_laporan: number
   bidang_rujukan: "psikolog" | "hukum"
-  status_penugasan: string
+  status_penugasan: string   // ditugaskan | aktif | selesai
   tanggal_penugasan: string
   nomor_tiket: string
   status_laporan: string
   tanggal_kejadian: string
   jenis_kelamin: string
   nama_jenis: string
+  /** id_pendampingan — dari join tabel pendampingan */
+  id_pendampingan?: number | null
+  /** status_sesi di tabel pendampingan: belum_dimulai | berlangsung | selesai */
+  status_sesi?: string | null
+  /** bidang_layanan dari tabel pendampingan */
+  bidang_layanan?: "psikolog" | "hukum" | null
+  /** id_ruang dari join ruang_chat aktif terkait penugasan ini */
+  id_ruang_chat?: number | null
 }
 
 export async function getKasusSaya(): Promise<KasusSayaItem[]> {
@@ -457,42 +535,55 @@ export async function getKasusSaya(): Promise<KasusSayaItem[]> {
   return res.data
 }
 
+/** Respons mulai pendampingan — backend mengembalikan mulai_at */
+export interface MulaiPendampinganResult {
+  mulai_at: string
+}
+
 export async function mulaiPendampingan(
   idPenugasan: number,
   jenisSesi: string,
-): Promise<void> {
-  await request(`/pendampingan/${idPenugasan}/mulai`, {
+): Promise<MulaiPendampinganResult> {
+  return request<MulaiPendampinganResult>(`/pendampingan/${idPenugasan}/mulai`, {
     method: "POST",
     body: JSON.stringify({ jenis_sesi: jenisSesi }),
   })
 }
 
+export interface CatatanPendampinganPayload {
+  resume_rahasia: string
+  hasil_progres?: string
+  rencana_tindak_lanjut?: string
+  jadwal_tindak_lanjut?: string
+  tanggal_pendampingan?: string
+}
+
 export async function tambahCatatanPendampingan(
   idPendampingan: number,
-  resumeRahasia: string,
-  extra?: {
-    hasil_progres?: string
-    rencana_tindak_lanjut?: string
-    tanggal_pendampingan?: string
-  },
+  payload: CatatanPendampinganPayload,
 ): Promise<void> {
   await request(`/pendampingan/${idPendampingan}/catatan`, {
     method: "POST",
-    body: JSON.stringify({ resume_rahasia: resumeRahasia, ...extra }),
+    body: JSON.stringify(payload),
   })
+}
+
+/** Respons selesaikan pendampingan — backend mengembalikan selesai_at */
+export interface SelesaiPendampinganResult {
+  selesai_at: string
 }
 
 export async function selesaikanPendampingan(
   idPendampingan: number,
-): Promise<void> {
-  await request(`/pendampingan/${idPendampingan}/selesai`, {
+): Promise<SelesaiPendampinganResult> {
+  return request<SelesaiPendampinganResult>(`/pendampingan/${idPendampingan}/selesai`, {
     method: "POST",
     body: JSON.stringify({}),
   })
 }
 
 // --------------------------------------------------------------------
-// 8. Admin — CRUD Pengguna
+// 11. Admin — CRUD Pengguna
 // --------------------------------------------------------------------
 
 export interface PenggunaItem {

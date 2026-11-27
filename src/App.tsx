@@ -1,14 +1,11 @@
-import { FormEvent, ReactNode, useState } from "react"
+import { FormEvent, ReactNode, useEffect, useState } from "react"
+import {
+  ApiError,
+  FormOptionsData,
+  getFormOptions,
+  kirimLaporan as kirimLaporanApi,
+} from "./services/api"
 import type { LaporanPayload } from "./services/api"
-
-// Referensi fungsi kirimLaporan — dideklarasikan di module scope
-// sehingga bisa di-assign setelah import dinamis selesai.
-// eslint-disable-next-line prefer-const
-let kirimLaporanApi: ((payload: LaporanPayload) => Promise<{ nomor_tiket: string }>) | null = null
-// Lazy-load untuk menghindari circular bundling; fallback otomatis ke simulasi.
-import("./services/api").then((m) => {
-  kirimLaporanApi = m.kirimLaporan
-}).catch(() => { /* backend unavailable – simulasi tetap jalan */ })
 
 type Page = "Beranda" | "Laporan Saya" | "Pesan & Konseling" | "Pusat Informasi" | "Peta Area Aman"
 type IconName = "home" | "file" | "message" | "book" | "map" | "shield" | "plus" | "arrow" | "clock" | "check" | "lock" | "heart" | "scale" | "bot" | "bell" | "help" | "chevron" | "search" | "send" | "upload" | "user" | "calendar" | "close"
@@ -771,6 +768,16 @@ export function Information() {
       (topic === "Semua" || a[0] === topic) &&
       `${a[0]} ${a[1]} ${a[2]}`.toLowerCase().includes(query.toLowerCase()),
   )
+
+  // Kunci scroll saat article modal terbuka
+  useEffect(() => {
+    if (selected) {
+      document.body.classList.add("modal-open")
+    } else {
+      document.body.classList.remove("modal-open")
+    }
+    return () => document.body.classList.remove("modal-open")
+  }, [selected])
   return (
     <main className="content info-page">
       <section className="info-hero">
@@ -1082,19 +1089,48 @@ export function ReportWizard({
   const [step, setStep] = useState(1)
   const [data, setData] = useState(initialData)
   const [success, setSuccess] = useState(false)
+  const [savedToDb, setSavedToDb] = useState(false)   // true = tersimpan ke DB nyata
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const [submitError, setSubmitError] = useState("")   // error dari server
   const [submitting, setSubmitting] = useState(false)
   const [ticket, setTicket] = useState(
     () =>
       `PPKS-${new Date().toISOString().slice(2, 10).replace(/-/g, "")}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
   )
   const [submittedAt, setSubmittedAt] = useState("")
+
+  // --- Data master dari backend ---
+  const [formOptions, setFormOptions] = useState<FormOptionsData | null>(null)
+  useEffect(() => {
+    getFormOptions()
+      .then(setFormOptions)
+      .catch(() => setFormOptions(null))
+  }, [])
+
+  // --- Clipboard toast ---
+  const [copied, setCopied] = useState(false)
+  const copyTicket = () => {
+    navigator.clipboard?.writeText(ticket).then(() => {
+      setCopied(true)
+      setTimeout(() => setCopied(false), 3000)
+    })
+  }
+
+  // Kunci scroll halaman saat wizard terbuka
+  useEffect(() => {
+    document.body.classList.add("modal-open")
+    return () => document.body.classList.remove("modal-open")
+  }, [])
   const set = (
     key: keyof ReportData,
     value: string | boolean | ReportData["files"],
   ) => setData((d) => ({ ...d, [key]: value }))
   const validateStep = () => {
     const next: Record<string, string> = {}
+    if (step === 1) {
+      if (!data.reporterGender)
+        next.reporterGender = "Pilih jenis kelamin untuk melanjutkan."
+    }
     if (step === 2) {
       if (!data.type) next.type = "Pilih jenis kejadian untuk melanjutkan."
       if (!data.date) next.date = "Tanggal kejadian wajib diisi."
@@ -1102,6 +1138,9 @@ export function ReportWizard({
         next.date = "Tanggal kejadian tidak boleh setelah hari ini."
       if (!data.perpetratorCategory)
         next.perpetratorCategory = "Pilih kategori pelaku."
+      if (!data.perpetratorIdentity.trim())
+        next.perpetratorIdentity =
+          "Identitas wajib diisi. Gunakan tombol 'Isi Tidak diketahui' jika tidak tahu."
       if (!data.perpetratorDescription.trim())
         next.perpetratorDescription = "Deskripsi pelaku wajib diisi."
     }
@@ -1123,99 +1162,140 @@ export function ReportWizard({
   const submit = async () => {
     if (submitting) return
     setSubmitting(true)
+    setSubmitError("")
     const stamp = new Date().toLocaleString("id-ID")
     setSubmittedAt(stamp)
 
-    // ---- Coba kirim ke backend ----
-    if (kirimLaporanApi) {
-      try {
-        const mapGender = (g: string) => {
-          if (g === "Perempuan") return "perempuan"
-          if (g === "Laki-laki") return "laki_laki"
-          return "tidak_menyebutkan"
-        }
-        const mapKategori = (k: string) => {
-          const m: Record<string, string> = {
-            "Mahasiswa": "mahasiswa",
-            "Dosen": "dosen",
-            "Tenaga Kependidikan": "tendik",
-            "Warga / Tamu Kampus": "lainnya",
-            "Belum diketahui": "tidak_diketahui",
-          }
-          return (m[k] ?? "tidak_diketahui") as "mahasiswa" | "dosen" | "tendik" | "lainnya" | "tidak_diketahui"
-        }
-
-        const res = await kirimLaporanApi({
-          metode_pelaporan: "anonim_terlindungi",
-          peran_pelapor: data.role === "Korban langsung" ? "korban" : "saksi",
-          jenis_kelamin: mapGender(data.reporterGender),
-          nama_pelapor: data.reporterName || undefined,
-          email_pelapor: data.email,
-          no_hp_pelapor: data.phone,
-          id_jenis_kejadian: 1,
-          tanggal_kejadian: data.date,
-          perkiraan_waktu: data.time || undefined,
-          detail_lokasi_terbatas: data.location || undefined,
-          kronologi: data.story,
-          kebutuhan_pelapor: undefined,
-          persetujuan_privasi: data.agree,
-          terlapor: [
-            {
-              kategori_terlapor: mapKategori(data.perpetratorCategory),
-              jenis_kelamin_terlapor: mapGender(data.perpetratorGender) as "perempuan" | "laki_laki" | "tidak_diketahui",
-              identitas_diketahui: data.perpetratorIdentity || "Tidak diketahui",
-              deskripsi_tambahan: data.perpetratorDescription || undefined,
-            },
-          ],
-        })
-        // Gunakan nomor tiket dari backend
-        setTicket(res.nomor_tiket)
-        setSuccess(true)
-        setSubmitting(false)
-        return
-      } catch {
-        // Backend gagal/offline → lanjut simulasi
+    // --- Map helpers ---
+    const mapGender = (g: string): "perempuan" | "laki_laki" | "tidak_menyebutkan" => {
+      if (g === "Perempuan") return "perempuan"
+      if (g === "Laki-laki") return "laki_laki"
+      return "tidak_menyebutkan"
+    }
+    const mapGenderTerlapor = (g: string): "perempuan" | "laki_laki" | "tidak_diketahui" => {
+      if (g === "Perempuan") return "perempuan"
+      if (g === "Laki-laki") return "laki_laki"
+      return "tidak_diketahui"
+    }
+    const mapKategori = (k: string): LaporanPayload["terlapor"][0]["kategori_terlapor"] => {
+      const m: Record<string, LaporanPayload["terlapor"][0]["kategori_terlapor"]> = {
+        "Mahasiswa": "mahasiswa",
+        "Dosen": "dosen",
+        "Tenaga Kependidikan": "tendik",
+        "Warga / Tamu Kampus": "lainnya",
+        "Belum diketahui": "tidak_diketahui",
       }
+      return m[k] ?? "tidak_diketahui"
     }
 
-    // ---- Fallback simulasi lokal ----
-    window.setTimeout(() => {
+    // Cari id_jenis_kejadian dari master data (fallback ke 1 jika backend belum dimuat)
+    const idJenis = formOptions?.jenis_kejadian.find(
+      (j) => j.nama_jenis === data.type,
+    )?.id_jenis_kejadian ?? 1
+
+    // Cari id_lokasi dari master data (opsional)
+    const idLokasi = formOptions?.lokasi_kampus.find(
+      (l) => l.nama_area === data.location,
+    )?.id_lokasi
+
+    const payload: LaporanPayload = {
+      metode_pelaporan: "anonim_terlindungi",
+      peran_pelapor: data.role === "Korban langsung" ? "korban" : "saksi",
+      jenis_kelamin: mapGender(data.reporterGender),
+      nama_pelapor: data.reporterName || undefined,
+      email_pelapor: data.email,
+      no_hp_pelapor: data.phone,
+      id_jenis_kejadian: idJenis,
+      tanggal_kejadian: data.date,
+      perkiraan_waktu: data.time || undefined,
+      id_lokasi: idLokasi,
+      detail_lokasi_terbatas: data.location || undefined,
+      kronologi: data.story,
+      kebutuhan_pelapor: undefined,
+      persetujuan_privasi: data.agree,
+      terlapor: [
+        {
+          kategori_terlapor: mapKategori(data.perpetratorCategory),
+          jenis_kelamin_terlapor: mapGenderTerlapor(data.perpetratorGender),
+          identitas_diketahui: data.perpetratorIdentity.trim() || "Tidak diketahui",
+          deskripsi_tambahan: data.perpetratorDescription || undefined,
+        },
+      ],
+    }
+
+    try {
+      const res = await kirimLaporanApi(payload)
+      setTicket(res.nomor_tiket)
+      setSavedToDb(true)
       setSuccess(true)
       setSubmitting(false)
-    }, 450)
+    } catch (err) {
+      // Tampilkan pesan error spesifik dari server — tidak ada fallback diam
+      const msg =
+        err instanceof ApiError
+          ? err.message
+          : "Terjadi kesalahan saat mengirim laporan. Periksa koneksi dan coba lagi."
+      setSubmitError(msg)
+      setSubmitting(false)
+    }
   }
   if (success)
     return (
       <div className="modal-overlay">
         <section className="success-card">
+          {/* Toast notifikasi salin */}
+          {copied && (
+            <div
+              className="form-alert success"
+              style={{ position: "sticky", top: 0, zIndex: 10, marginBottom: "10px" }}
+            >
+              <Icon name="check" size={16} />
+              Kode laporan <strong>{ticket}</strong> berhasil disalin ke clipboard
+            </div>
+          )}
+
           <div className="success-icon">
             <Icon name="check" size={35} />
           </div>
-          <span className="mini-label">LAPORAN SIMULASI BERHASIL DIBUAT</span>
+          <span className="mini-label">
+            {savedToDb
+              ? "LAPORAN BERHASIL DIKIRIM & TERSIMPAN"
+              : "LAPORAN DICATAT SECARA LOKAL (SIMULASI)"}
+          </span>
           <h2>Terima kasih sudah mempercayai kami.</h2>
           <p>
-            ID laporan juga dicatat sebagai notifikasi email simulasi ke{" "}
-            <strong>{data.email}</strong>. Data prototype hanya tersimpan selama
-            sesi ini.
+            {savedToDb ? (
+              <>
+                ID laporan telah dikirim ke email <strong>{data.email}</strong>.
+                Simpan kode ini untuk melacak perkembangan laporan Anda.
+              </>
+            ) : (
+              <>
+                ID laporan dicatat sebagai notifikasi lokal ke{" "}
+                <strong>{data.email}</strong>. Data hanya tersimpan selama sesi ini.
+              </>
+            )}
           </p>
           <div className="ticket">
             <span>ID LAPORAN ANDA</span>
             <strong>{ticket}</strong>
-            <button onClick={() => navigator.clipboard?.writeText(ticket)}>
-              Salin ID
+            <button onClick={copyTicket}>
+              {copied ? "Tersalin ✓" : "Salin ID"}
             </button>
           </div>
           <p className="submitted-time">
-            Dibuat pada {submittedAt} waktu lokal
+            {savedToDb ? "Tersimpan di database pada" : "Dibuat pada"} {submittedAt} waktu lokal
           </p>
           <div className="next-steps">
             <strong>CARA MELANJUTKAN</strong>
             {[
-              "ID laporan dikirim ke email (simulasi)",
+              savedToDb
+                ? "ID laporan dikirim ke email Anda secara otomatis"
+                : "ID laporan dicatat lokal (backend diperlukan untuk email nyata)",
               "Buka halaman Lacak Laporan",
-              "Verifikasi akses demo untuk melihat status dan chat",
+              "Masukkan ID laporan dan nomor HP untuk verifikasi akses",
             ].map((x, i) => (
-              <div key={x}>
+              <div key={i}>
                 <b>{i + 1}</b>
                 <span>{x}</span>
               </div>
@@ -1290,8 +1370,8 @@ export function ReportWizard({
                       ? "Lampirkan bukti jika tersedia dan tentukan cara kami menghubungi Anda."
                       : "Pastikan informasi berikut sesuai dengan yang ingin Anda sampaikan."}
             </p>
-            {step === 1 && <StepOne data={data} set={set} />}{" "}
-            {step === 2 && <StepTwo data={data} set={set} errors={errors} />}{" "}
+            {step === 1 && <StepOne data={data} set={set} errors={errors} />}{" "}
+            {step === 2 && <StepTwo data={data} set={set} errors={errors} formOptions={formOptions} />}{" "}
             {step === 3 && <StepThree data={data} set={set} errors={errors} />}{" "}
             {step === 4 && <StepFour data={data} set={set} errors={errors} />}{" "}
             {step === 5 && <StepReview data={data} />}
@@ -1306,12 +1386,21 @@ export function ReportWizard({
                 kind="outline"
                 onClick={() => {
                   setErrors({})
+                  setSubmitError("")
                   setStep(step - 1)
                 }}
               >
                 Kembali
               </Button>
             )}
+            <div style={{ flex: 1, minWidth: 0 }}>
+              {submitError && (
+                <div className="form-alert error" style={{ marginBottom: "8px" }}>
+                  <Icon name="help" size={15} />
+                  <span>{submitError}</span>
+                </div>
+              )}
+            </div>
             <Button
               disabled={submitting}
               onClick={() => (step === 5 ? submit() : next())}
@@ -1333,9 +1422,11 @@ export function ReportWizard({
 function StepOne({
   data,
   set,
+  errors,
 }: {
   data: ReportData
   set: (k: keyof ReportData, v: string | boolean) => void
+  errors?: Record<string, string>
 }) {
   return (
     <>
@@ -1387,6 +1478,9 @@ function StepOne({
             <option>Laki-laki</option>
             <option>Tidak ingin menyebutkan</option>
           </select>
+          {errors?.reporterGender && (
+            <small className="field-error">{errors.reporterGender}</small>
+          )}
         </label>
       </div>
     </>
@@ -1396,26 +1490,38 @@ function StepTwo({
   data,
   set,
   errors,
+  formOptions,
 }: {
   data: ReportData
   set: (k: keyof ReportData, v: string) => void
   errors?: Record<string, string>
+  formOptions?: FormOptionsData | null
 }) {
+  // Gunakan daftar jenis kejadian dari backend; fallback ke daftar statis
+  const jenisOptions: string[] = formOptions?.jenis_kejadian.map((j) => j.nama_jenis) ?? [
+    "Kekerasan seksual",
+    "Perundungan / kekerasan mental",
+    "Intimidasi atau ancaman",
+    "Lainnya",
+  ]
+  // Lokasi dari backend; fallback kosong (optional field)
+  const lokasiOptions = formOptions?.lokasi_kampus ?? []
+
   return (
     <div className="form-grid">
       <label className="full">
         JENIS KEJADIAN
         <select value={data.type} onChange={(e) => set("type", e.target.value)}>
           <option value="">Pilih jenis kejadian</option>
-          <option>Kekerasan seksual</option>
-          <option>Perundungan / kekerasan mental</option>
-          <option>Intimidasi atau ancaman</option>
-          <option>Lainnya</option>
+          {jenisOptions.map((j) => (
+            <option key={j}>{j}</option>
+          ))}
         </select>
         {errors?.type && <small className="field-error">{errors.type}</small>}
         <small className="field-hint">
-          Daftar 16 jenis kejadian menunggu verifikasi naskah resmi PMA No. 73
-          Tahun 2022.
+          {formOptions
+            ? `${jenisOptions.length} jenis kejadian dimuat dari database.`
+            : "Daftar 16 jenis kejadian menunggu verifikasi naskah resmi PMA No. 73 Tahun 2022."}
         </small>
       </label>
       <label>
@@ -1438,11 +1544,22 @@ function StepTwo({
       </label>
       <label className="full">
         LOKASI KEJADIAN
-        <input
-          value={data.location}
-          onChange={(e) => set("location", e.target.value)}
-          placeholder="Contoh: Gedung C, lantai 2"
-        />
+        {lokasiOptions.length > 0 ? (
+          <select value={data.location} onChange={(e) => set("location", e.target.value)}>
+            <option value="">Pilih area atau ketik manual</option>
+            {lokasiOptions.map((l) => (
+              <option key={l.id_lokasi} value={l.nama_area}>
+                {l.kampus} — {l.nama_area}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <input
+            value={data.location}
+            onChange={(e) => set("location", e.target.value)}
+            placeholder="Contoh: Gedung C, lantai 2"
+          />
+        )}
       </label>
       <div className="form-section-title full">
         <Icon name="user" size={16} />
@@ -1481,13 +1598,23 @@ function StepTwo({
         </select>
       </label>
       <label className="full">
-        IDENTITAS YANG DIKETAHUI{" "}
-        <span className="optional-label">OPSIONAL</span>
+        IDENTITAS YANG DIKETAHUI <b>WAJIB</b>
         <input
           value={data.perpetratorIdentity}
           onChange={(e) => set("perpetratorIdentity", e.target.value)}
           placeholder="Contoh: nama, program studi, unit, atau ciri pengenal"
         />
+        {errors?.perpetratorIdentity && (
+          <small className="field-error">{errors.perpetratorIdentity}</small>
+        )}
+        <button
+          type="button"
+          className="btn btn-outline"
+          style={{ marginTop: "6px", fontSize: "10px" }}
+          onClick={() => set("perpetratorIdentity", "Tidak diketahui")}
+        >
+          Isi &quot;Tidak diketahui&quot;
+        </button>
       </label>
       <label className="full">
         DESKRIPSI PELAKU
@@ -1504,8 +1631,7 @@ function StepTwo({
       <div className="form-note full">
         <Icon name="shield" size={17} />
         <p>
-          Lokasi hanya digunakan untuk simulasi penanganan dan tidak ditampilkan
-          sebagai titik presisi.
+          Lokasi hanya digunakan untuk klasifikasi area dan tidak ditampilkan sebagai titik presisi.
         </p>
       </div>
     </div>

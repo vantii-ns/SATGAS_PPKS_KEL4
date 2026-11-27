@@ -25,6 +25,10 @@ $routes->group('api/v1', ['namespace' => 'App\Controllers\Api'], static function
     // ---- Lacak Laporan (publik) ----
     $routes->get('laporan/lacak/(:segment)', 'V1\LaporanController::lacak/$1');
 
+    // ---- Chat Pelapor (publik, verifikasi tiket + no HP) ----
+    $routes->get('laporan/lacak/(:segment)/pesan',  'V1\ChatController::pesanPublik/$1');
+    $routes->post('laporan/lacak/(:segment)/pesan', 'V1\ChatController::kirimPesanPublik/$1');
+
     // ============================================================
     // TERAUTENTIKASI — Auth filter diterapkan per route
     // ============================================================

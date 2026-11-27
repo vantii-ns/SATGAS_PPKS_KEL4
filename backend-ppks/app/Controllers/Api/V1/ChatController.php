@@ -11,9 +11,13 @@ use Config\Services;
 /**
  * ChatController
  *
- * GET  /api/v1/chat/ruang                      – daftar ruang chat (search + filter unread)
- * GET  /api/v1/chat/ruang/{id_ruang}/pesan     – riwayat pesan (search isi)
- * POST /api/v1/chat/ruang/{id_ruang}/pesan     – kirim pesan baru
+ * GET  /api/v1/chat/ruang                               – daftar ruang chat (admin/pendamping)
+ * GET  /api/v1/chat/ruang/{id_ruang}/pesan              – riwayat pesan (admin/pendamping)
+ * POST /api/v1/chat/ruang/{id_ruang}/pesan              – kirim pesan baru (admin/pendamping)
+ *
+ * PUBLIC – diverifikasi tiket + no HP (header X-Kode-Akses):
+ * GET  /api/v1/laporan/lacak/{nomor_tiket}/pesan        – riwayat pesan pelapor
+ * POST /api/v1/laporan/lacak/{nomor_tiket}/pesan        – kirim pesan dari pelapor
  */
 class ChatController extends ResourceController
 {
@@ -167,5 +171,108 @@ class ChatController extends ResourceController
                 throw new \CodeIgniter\Exceptions\PageNotFoundException('Ruang chat tidak ditemukan.');
             }
         }
+    }
+
+    // ----------------------------------------------------------------
+    // Helper publik: verifikasi tiket + no HP, kembalikan id_laporan & id_ruang
+    // Dipakai oleh pesanPublik() dan kirimPesanPublik()
+    // ----------------------------------------------------------------
+    private function verifikasiTiketNoHp(string $nomorTiket): array|false
+    {
+        $noHpInput = $this->request->getHeaderLine('X-Kode-Akses')
+            ?: $this->request->getGet('no_hp');
+
+        if (! $noHpInput) return false;
+
+        helper('enkripsi');
+
+        $laporanModel = new LaporanModel();
+        $laporan = $laporanModel
+            ->select('id_laporan, nomor_tiket, no_hp_pelapor')
+            ->where('nomor_tiket', $nomorTiket)
+            ->first();
+
+        if (! $laporan) return false;
+
+        $noHpBersih      = preg_replace('/\D/', '', $noHpInput);
+        $tersimpanBersih = preg_replace('/\D/', '', dekripsi_field($laporan['no_hp_pelapor']));
+
+        if ($noHpBersih !== $tersimpanBersih) return false;
+
+        // Ambil ruang admin_pelapor untuk laporan ini
+        $ruangModel = new RuangChatModel();
+        $ruang = $ruangModel
+            ->where('id_laporan', $laporan['id_laporan'])
+            ->where('jenis_ruang', 'admin_pelapor')
+            ->where('status_ruang', 'aktif')
+            ->first();
+
+        if (! $ruang) return false;
+
+        return ['id_laporan' => (int) $laporan['id_laporan'], 'id_ruang' => (int) $ruang['id_ruang']];
+    }
+
+    // ----------------------------------------------------------------
+    // GET /api/v1/laporan/lacak/{nomor_tiket}/pesan  (publik)
+    // Header: X-Kode-Akses: <no_hp_pelapor>
+    // ----------------------------------------------------------------
+    public function pesanPublik(string $nomorTiket)
+    {
+        $ctx = $this->verifikasiTiketNoHp($nomorTiket);
+        if ($ctx === false) {
+            return $this->failUnauthorized('Verifikasi gagal. Periksa nomor tiket dan nomor handphone.');
+        }
+
+        $pesanModel = new PesanChatModel();
+        $pesan = $pesanModel->getPesan($ctx['id_ruang']);
+
+        // Tandai pesan petugas sudah dibaca oleh pelapor
+        $pesanModel->tandaiDibaca($ctx['id_ruang'], 'pelapor');
+
+        return $this->respond([
+            'status'   => 'success',
+            'id_ruang' => $ctx['id_ruang'],
+            'total'    => count($pesan),
+            'pesan'    => $pesan,
+        ]);
+    }
+
+    // ----------------------------------------------------------------
+    // POST /api/v1/laporan/lacak/{nomor_tiket}/pesan  (publik)
+    // Header: X-Kode-Akses: <no_hp_pelapor>
+    // Body  : { "isi_pesan": "..." }
+    // ----------------------------------------------------------------
+    public function kirimPesanPublik(string $nomorTiket)
+    {
+        $ctx = $this->verifikasiTiketNoHp($nomorTiket);
+        if ($ctx === false) {
+            return $this->failUnauthorized('Verifikasi gagal. Periksa nomor tiket dan nomor handphone.');
+        }
+
+        $input = $this->request->getJSON(true) ?? $this->request->getPost();
+        if (empty(trim($input['isi_pesan'] ?? ''))) {
+            return $this->failValidationErrors('isi_pesan wajib diisi.');
+        }
+
+        $pesanModel = new PesanChatModel();
+        $pesanModel->insert([
+            'id_ruang'              => $ctx['id_ruang'],
+            'id_laporan'            => $ctx['id_laporan'],
+            'peran_pengirim'        => 'pelapor',
+            'id_petugas_pengirim'   => null,
+            'nama_tampilan_pengirim'=> 'Pelapor',
+            'isi_pesan'             => $input['isi_pesan'],
+            'lampiran_path'         => null,
+            'status_pesan'          => 'terkirim',
+            'is_read'               => 0,
+        ]);
+
+        $ruangModel = new RuangChatModel();
+        $ruangModel->update($ctx['id_ruang'], ['updated_at' => date('Y-m-d H:i:s')]);
+
+        return $this->respondCreated([
+            'status'  => 'success',
+            'message' => 'Pesan terkirim.',
+        ]);
     }
 }
