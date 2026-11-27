@@ -1,4 +1,14 @@
 import { FormEvent, ReactNode, useState } from "react"
+import type { LaporanPayload } from "./services/api"
+
+// Referensi fungsi kirimLaporan — dideklarasikan di module scope
+// sehingga bisa di-assign setelah import dinamis selesai.
+// eslint-disable-next-line prefer-const
+let kirimLaporanApi: ((payload: LaporanPayload) => Promise<{ nomor_tiket: string }>) | null = null
+// Lazy-load untuk menghindari circular bundling; fallback otomatis ke simulasi.
+import("./services/api").then((m) => {
+  kirimLaporanApi = m.kirimLaporan
+}).catch(() => { /* backend unavailable – simulasi tetap jalan */ })
 
 type Page = "Beranda" | "Laporan Saya" | "Pesan & Konseling" | "Pusat Informasi" | "Peta Area Aman"
 type IconName = "home" | "file" | "message" | "book" | "map" | "shield" | "plus" | "arrow" | "clock" | "check" | "lock" | "heart" | "scale" | "bot" | "bell" | "help" | "chevron" | "search" | "send" | "upload" | "user" | "calendar" | "close"
@@ -1027,10 +1037,16 @@ export function SafeMap() {
 export type ReportData = {
   method: string
   role: string
+  reporterName: string
+  reporterGender: string
   type: string
   date: string
   time: string
   location: string
+  perpetratorCategory: string
+  perpetratorIdentity: string
+  perpetratorGender: string
+  perpetratorDescription: string
   story: string
   files: ReportFile[]
   phone: string
@@ -1038,12 +1054,18 @@ export type ReportData = {
   agree: boolean
 }
 const initialData: ReportData = {
-  method: "Identitas terlindungi",
+  method: "Pelaporan privat",
   role: "Korban langsung",
+  reporterName: "",
+  reporterGender: "",
   type: "",
   date: "",
   time: "",
   location: "",
+  perpetratorCategory: "",
+  perpetratorIdentity: "",
+  perpetratorGender: "",
+  perpetratorDescription: "",
   story: "",
   files: [],
   phone: "",
@@ -1062,7 +1084,7 @@ export function ReportWizard({
   const [success, setSuccess] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [submitting, setSubmitting] = useState(false)
-  const [ticket] = useState(
+  const [ticket, setTicket] = useState(
     () =>
       `PPKS-${new Date().toISOString().slice(2, 10).replace(/-/g, "")}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
   )
@@ -1078,12 +1100,18 @@ export function ReportWizard({
       if (!data.date) next.date = "Tanggal kejadian wajib diisi."
       else if (data.date > new Date().toISOString().slice(0, 10))
         next.date = "Tanggal kejadian tidak boleh setelah hari ini."
+      if (!data.perpetratorCategory)
+        next.perpetratorCategory = "Pilih kategori pelaku."
+      if (!data.perpetratorDescription.trim())
+        next.perpetratorDescription = "Deskripsi pelaku wajib diisi."
     }
     if (step === 3 && !data.story.trim())
       next.story = "Kronologi wajib diisi agar laporan dapat ditinjau."
     if (step === 4) {
       if (!/^[0-9+][0-9\s-]{8,14}$/.test(data.phone.trim()))
         next.phone = "Masukkan nomor handphone yang valid (9–15 digit)."
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim()))
+        next.email = "Masukkan alamat email yang valid."
       if (!data.agree) next.agree = "Persetujuan diperlukan untuk melanjutkan."
     }
     setErrors(next)
@@ -1092,11 +1120,65 @@ export function ReportWizard({
   const next = () => {
     if (validateStep()) setStep(step + 1)
   }
-  const submit = () => {
+  const submit = async () => {
     if (submitting) return
     setSubmitting(true)
     const stamp = new Date().toLocaleString("id-ID")
     setSubmittedAt(stamp)
+
+    // ---- Coba kirim ke backend ----
+    if (kirimLaporanApi) {
+      try {
+        const mapGender = (g: string) => {
+          if (g === "Perempuan") return "perempuan"
+          if (g === "Laki-laki") return "laki_laki"
+          return "tidak_menyebutkan"
+        }
+        const mapKategori = (k: string) => {
+          const m: Record<string, string> = {
+            "Mahasiswa": "mahasiswa",
+            "Dosen": "dosen",
+            "Tenaga Kependidikan": "tendik",
+            "Warga / Tamu Kampus": "lainnya",
+            "Belum diketahui": "tidak_diketahui",
+          }
+          return (m[k] ?? "tidak_diketahui") as "mahasiswa" | "dosen" | "tendik" | "lainnya" | "tidak_diketahui"
+        }
+
+        const res = await kirimLaporanApi({
+          metode_pelaporan: "anonim_terlindungi",
+          peran_pelapor: data.role === "Korban langsung" ? "korban" : "saksi",
+          jenis_kelamin: mapGender(data.reporterGender),
+          nama_pelapor: data.reporterName || undefined,
+          email_pelapor: data.email,
+          no_hp_pelapor: data.phone,
+          id_jenis_kejadian: 1,
+          tanggal_kejadian: data.date,
+          perkiraan_waktu: data.time || undefined,
+          detail_lokasi_terbatas: data.location || undefined,
+          kronologi: data.story,
+          kebutuhan_pelapor: undefined,
+          persetujuan_privasi: data.agree,
+          terlapor: [
+            {
+              kategori_terlapor: mapKategori(data.perpetratorCategory),
+              jenis_kelamin_terlapor: mapGender(data.perpetratorGender) as "perempuan" | "laki_laki" | "tidak_diketahui",
+              identitas_diketahui: data.perpetratorIdentity || "Tidak diketahui",
+              deskripsi_tambahan: data.perpetratorDescription || undefined,
+            },
+          ],
+        })
+        // Gunakan nomor tiket dari backend
+        setTicket(res.nomor_tiket)
+        setSuccess(true)
+        setSubmitting(false)
+        return
+      } catch {
+        // Backend gagal/offline → lanjut simulasi
+      }
+    }
+
+    // ---- Fallback simulasi lokal ----
     window.setTimeout(() => {
       setSuccess(true)
       setSubmitting(false)
@@ -1112,8 +1194,9 @@ export function ReportWizard({
           <span className="mini-label">LAPORAN SIMULASI BERHASIL DIBUAT</span>
           <h2>Terima kasih sudah mempercayai kami.</h2>
           <p>
-            Simpan ID laporan ini untuk pelacakan. Data prototype hanya
-            tersimpan selama sesi ini dan belum dikirim ke server.
+            ID laporan juga dicatat sebagai notifikasi email simulasi ke{" "}
+            <strong>{data.email}</strong>. Data prototype hanya tersimpan selama
+            sesi ini.
           </p>
           <div className="ticket">
             <span>ID LAPORAN ANDA</span>
@@ -1128,7 +1211,7 @@ export function ReportWizard({
           <div className="next-steps">
             <strong>CARA MELANJUTKAN</strong>
             {[
-              "Simpan ID laporan dan nomor handphone",
+              "ID laporan dikirim ke email (simulasi)",
               "Buka halaman Lacak Laporan",
               "Verifikasi akses demo untuk melihat status dan chat",
             ].map((x, i) => (
@@ -1198,7 +1281,7 @@ export function ReportWizard({
             <h2>{titles[step - 1]}</h2>
             <p className="step-lead">
               {step === 1
-                ? "Tentukan bagaimana Anda ingin menyampaikan laporan ini."
+                ? "Lengkapi data dasar pelapor. Seluruh laporan menggunakan satu alur privat."
                 : step === 2
                   ? "Bagikan informasi dasar yang Anda ingat. Anda dapat melewati bagian yang belum siap diisi."
                   : step === 3
@@ -1256,45 +1339,23 @@ function StepOne({
 }) {
   return (
     <>
-      <div className="choice-grid">
-        <button
-          className={data.method === "Identitas terlindungi" ? "selected" : ""}
-          onClick={() => set("method", "Identitas terlindungi")}
-        >
+      <div className="single-choice">
+        <div className="selected">
           <span className="choice-icon">
             <Icon name="shield" />
           </span>
-          <em>Direkomendasikan</em>
-          <strong>Identitas terlindungi</strong>
+          <em>Satu alur pelaporan</em>
+          <strong>Pelaporan privat</strong>
           <p>
-            Tim berwenang dapat menghubungi Anda. Tampilan identitas dibatasi
-            dalam simulasi.
+            Identitas dan kontak hanya digunakan untuk verifikasi serta tindak
+            lanjut oleh petugas yang berwenang.
           </p>
-          <i className="radio" />
-        </button>
-        <button
-          className={data.method === "Laporkan secara anonim" ? "selected" : ""}
-          onClick={() => set("method", "Laporkan secara anonim")}
-        >
-          <span className="choice-icon">
-            <Icon name="user" />
-          </span>
-          <strong>Laporkan secara anonim</strong>
-          <p>
-            Tanpa nama. Nomor HP tetap diminta untuk verifikasi akses laporan.
-          </p>
-          <i className="radio" />
-        </button>
+        </div>
       </div>
       <div className="field-group">
         <label>PERAN ANDA DALAM KEJADIAN INI</label>
         <div className="role-grid">
-          {[
-            "Korban langsung",
-            "Saksi kejadian",
-            "Teman korban",
-            "Pihak lain yang mengetahui",
-          ].map((r) => (
+          {["Korban langsung", "Saksi kejadian"].map((r) => (
             <button
               className={data.role === r ? "selected" : ""}
               onClick={() => set("role", r)}
@@ -1305,6 +1366,28 @@ function StepOne({
             </button>
           ))}
         </div>
+      </div>
+      <div className="form-grid reporter-fields">
+        <label>
+          NAMA PELAPOR <span className="optional-label">OPSIONAL</span>
+          <input
+            value={data.reporterName}
+            onChange={(e) => set("reporterName", e.target.value)}
+            placeholder="Nama dapat dikosongkan"
+          />
+        </label>
+        <label>
+          JENIS KELAMIN
+          <select
+            value={data.reporterGender}
+            onChange={(e) => set("reporterGender", e.target.value)}
+          >
+            <option value="">Pilih jenis kelamin</option>
+            <option>Perempuan</option>
+            <option>Laki-laki</option>
+            <option>Tidak ingin menyebutkan</option>
+          </select>
+        </label>
       </div>
     </>
   )
@@ -1360,6 +1443,63 @@ function StepTwo({
           onChange={(e) => set("location", e.target.value)}
           placeholder="Contoh: Gedung C, lantai 2"
         />
+      </label>
+      <div className="form-section-title full">
+        <Icon name="user" size={16} />
+        <div>
+          <strong>Deskripsi pelaku</strong>
+          <span>Isi berdasarkan informasi yang diketahui.</span>
+        </div>
+      </div>
+      <label>
+        KATEGORI PELAKU
+        <select
+          value={data.perpetratorCategory}
+          onChange={(e) => set("perpetratorCategory", e.target.value)}
+        >
+          <option value="">Pilih kategori</option>
+          <option>Mahasiswa</option>
+          <option>Dosen</option>
+          <option>Tenaga Kependidikan</option>
+          <option>Warga / Tamu Kampus</option>
+          <option>Belum diketahui</option>
+        </select>
+        {errors?.perpetratorCategory && (
+          <small className="field-error">{errors.perpetratorCategory}</small>
+        )}
+      </label>
+      <label>
+        JENIS KELAMIN PELAKU
+        <select
+          value={data.perpetratorGender}
+          onChange={(e) => set("perpetratorGender", e.target.value)}
+        >
+          <option value="">Belum diketahui</option>
+          <option>Perempuan</option>
+          <option>Laki-laki</option>
+          <option>Lainnya / tidak diketahui</option>
+        </select>
+      </label>
+      <label className="full">
+        IDENTITAS YANG DIKETAHUI{" "}
+        <span className="optional-label">OPSIONAL</span>
+        <input
+          value={data.perpetratorIdentity}
+          onChange={(e) => set("perpetratorIdentity", e.target.value)}
+          placeholder="Contoh: nama, program studi, unit, atau ciri pengenal"
+        />
+      </label>
+      <label className="full">
+        DESKRIPSI PELAKU
+        <textarea
+          rows={3}
+          value={data.perpetratorDescription}
+          onChange={(e) => set("perpetratorDescription", e.target.value)}
+          placeholder="Tuliskan ciri, hubungan dengan pelapor, atau informasi lain yang diketahui"
+        />
+        {errors?.perpetratorDescription && (
+          <small className="field-error">{errors.perpetratorDescription}</small>
+        )}
       </label>
       <div className="form-note full">
         <Icon name="shield" size={17} />
@@ -1473,7 +1613,7 @@ function StepFour({
         </div>
       )}
       <label className="contact">
-        NOMOR HANDPHONE <b>WAJIB, TERMASUK LAPORAN ANONIM</b>
+        NOMOR HANDPHONE <b>WAJIB</b>
         <input
           value={data.phone}
           onChange={(e) => set("phone", e.target.value)}
@@ -1482,13 +1622,14 @@ function StepFour({
         {errors?.phone && <small className="field-error">{errors.phone}</small>}
       </label>
       <label className="contact">
-        EMAIL <span>OPSIONAL</span>
+        EMAIL <b>WAJIB · ID LAPORAN DIKIRIM KE EMAIL</b>
         <input
           type="email"
           value={data.email}
           onChange={(e) => set("email", e.target.value)}
           placeholder="nama@email.com"
         />
+        {errors?.email && <small className="field-error">{errors.email}</small>}
       </label>
       <label className="agree">
         <input
@@ -1512,6 +1653,10 @@ function StepReview({ data }: { data: ReportData }) {
   const items = [
     ["Metode pelaporan", data.method],
     ["Peran Anda", data.role],
+    [
+      "Data pelapor",
+      `${data.reporterName || "Nama tidak dicantumkan"} · ${data.reporterGender || "Jenis kelamin tidak dicantumkan"}`,
+    ],
     ["Jenis kejadian", data.type || "Belum dipilih"],
     [
       "Waktu & lokasi",
@@ -1520,6 +1665,10 @@ function StepReview({ data }: { data: ReportData }) {
       } · ${data.location || "Lokasi belum diisi"}`,
     ],
     ["Kronologi", data.story || "Kronologi belum diisi"],
+    [
+      "Deskripsi pelaku",
+      `${data.perpetratorCategory || "Kategori belum dipilih"} · ${data.perpetratorGender || "Jenis kelamin belum diketahui"} · ${data.perpetratorIdentity || "Identitas belum diketahui"} · ${data.perpetratorDescription || "Deskripsi belum diisi"}`,
+    ],
     [
       "Bukti pendukung",
       data.files.length

@@ -12,8 +12,6 @@ use CodeIgniter\Config\BaseConfig;
 class Cors extends BaseConfig
 {
     /**
-     * The default CORS configuration.
-     *
      * @var array{
      *      allowedOrigins: list<string>,
      *      allowedOriginsPatterns: list<string>,
@@ -25,12 +23,12 @@ class Cors extends BaseConfig
      *  }
      */
     public array $default = [
-    'allowedOrigins'         => ['*'],
-    'allowedOriginsPatterns' => [],
-    'supportsCredentials'    => false,
-    'allowedHeaders'         => ['Content-Type', 'Authorization', 'X-Requested-With', 'X-Kode-Akses'],
-    'exposedHeaders'         => [],
-    'allowedMethods'         => ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    'maxAge'                 => 7200,
+        'allowedOrigins'         => ['http://localhost:5173', 'http://localhost:3000', 'http://127.0.0.1:5173'],
+        'allowedOriginsPatterns' => [],
+        'supportsCredentials'    => true,
+        'allowedHeaders'         => ['Content-Type', 'Authorization', 'X-Requested-With', 'X-Kode-Akses'],
+        'exposedHeaders'         => [],
+        'allowedMethods'         => ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+        'maxAge'                 => 7200,
     ];
 }

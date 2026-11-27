@@ -736,3 +736,67 @@
 .emergency{align-items:flex-start;flex-wrap:wrap}
 }
 
+.single-choice{margin-top:24px}
+.single-choice>div{min-height:98px;border:2px solid var(--green);background:var(--green-pale);border-radius:11px;padding:17px 18px 17px 68px;position:relative}
+.single-choice .choice-icon{position:absolute;left:17px;top:17px}
+.single-choice em{position:absolute;right:14px;top:14px;background:#dcefe6;color:var(--green);font-size:7px;font-style:normal;font-weight:800;padding:5px 8px;border-radius:12px}
+.single-choice strong{font:700 11px Manrope;display:block;margin-top:5px}
+.single-choice p{font-size:9px;line-height:1.5;color:var(--text);margin-top:5px;max-width:430px}
+.reporter-fields{margin-top:18px}
+.optional-label{font-size:7px;color:#9ba6a1;margin-left:5px}
+.form-grid textarea{display:block;width:100%;border:1px solid var(--border);border-radius:8px;background:#fff;padding:10px 12px;color:#53665e;outline:0;font-size:9px;line-height:1.5;resize:vertical;margin-top:4px}
+.form-grid textarea:focus,.detail-actions textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(23,104,79,.09)}
+.form-section-title{display:flex;align-items:center;gap:9px;border-top:1px solid var(--border);padding-top:14px;color:var(--green)}
+.form-section-title strong,.form-section-title span{display:block}
+.form-section-title strong{font:700 10px Manrope}
+.form-section-title span{font-size:8px;color:var(--text);margin-top:2px}
+.status-stack{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.status-stack small{font-size:8px;color:var(--text)}
+.table-actions{display:flex;gap:5px;align-items:center}
+.table-actions button{border:1px solid var(--border);background:#fff;color:var(--green);border-radius:6px;padding:6px 8px;font-size:9px;font-weight:700;display:flex;align-items:center;gap:4px}
+.detail-actions textarea{display:block;width:100%;border:1px solid var(--border);border-radius:8px;margin-top:7px;padding:9px 11px;outline:0;font-size:10px;resize:vertical}
+.report-filters{max-width:850px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;align-items:end;gap:12px;margin-bottom:14px}
+.report-filters label{font-size:9px;font-weight:800;color:#65776f;letter-spacing:.08em;flex:1}
+.report-filters select{display:block;width:100%;height:39px;border:1px solid var(--border);border-radius:8px;background:#fff;padding:0 10px;margin-top:5px}
+.report-breakdown{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--border);padding:18px 28px}
+.report-breakdown span{text-align:center;font-size:9px;color:var(--text)}
+.report-breakdown b{display:block;font:800 18px Manrope;color:var(--green);margin-bottom:2px}
+.chat-search{height:36px;border:1px solid var(--border);border-radius:7px;display:flex;align-items:center;gap:6px;padding:0 8px;color:var(--text);margin-bottom:8px}
+.chat-search input{border:0;outline:0;width:100%;font-size:9px}
+.companion-summary{display:flex;align-items:center;gap:10px;background:var(--green-pale);border:1px solid #d6e9df;border-radius:10px;padding:11px;margin-bottom:15px}
+.companion-summary>div strong,.companion-summary>div small{display:block}
+.companion-summary>div strong{font-size:10px}
+.companion-summary>div small{font-size:8px;color:var(--text);margin-top:3px}
+.support-direction{display:flex;gap:8px;align-items:flex-start;background:var(--green-pale);border-radius:8px;padding:11px;color:var(--green)}
+.support-direction p{font-size:9px;line-height:1.5;color:#61776e}
+.start-support{display:flex;align-items:center;justify-content:space-between;gap:16px;border:1px solid #d7e9e0;background:var(--green-pale);border-radius:10px;padding:14px;margin-bottom:16px}
+.start-support strong{font:700 11px Manrope}
+.start-support p{font-size:9px;color:var(--text);line-height:1.45;margin-top:3px}
+.start-support .btn{flex:none}
+@media(max-width:900px){.report-filters{flex-wrap:wrap}.report-filters label{min-width:180px}.table-actions{flex-direction:column;align-items:stretch}.single-choice em{position:static;display:inline-block;margin-bottom:7px}.single-choice>div{padding-left:68px}}
+@media(max-width:560px){.report-filters{align-items:stretch;flex-direction:column}.report-filters label{width:100%}.report-filters .btn{width:100%}.report-breakdown{grid-template-columns:1fr;gap:12px}.reporter-fields{grid-template-columns:1fr}.start-support{align-items:stretch;flex-direction:column}.start-support .btn{width:100%}}
+
+/* ============================================================
+   Tambahan: Jenis Sesi (pendamping) + Report Filter Tanggal
+   + API Chat + Badge + misc
+   ============================================================ */
+
+/* Sesi badge di menu Pendampingan */
+.sesi-label{display:flex;flex-direction:column;gap:.35rem;font-size:.7rem;font-weight:700;letter-spacing:.06em;color:var(--text);text-transform:uppercase}
+.sesi-badge{display:inline-flex;align-items:center;padding:.15rem .55rem;border-radius:99px;font-size:.65rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;width:fit-content}
+.sesi-badge.rose{background:rgba(201,121,125,.15);color:var(--rose)}
+.sesi-badge.gold{background:rgba(240,206,136,.2);color:var(--gold-dark)}
+.sesi-active-badge{display:flex;align-items:center;gap:.5rem;padding:.6rem .9rem;background:var(--green-soft);border-radius:.6rem;color:var(--green);font-size:.75rem;font-weight:600;margin-bottom:.8rem}
+.sesi-active-badge .icon{color:var(--green)}
+
+/* Report filter: input tanggal */
+.report-filters label input[type=date]{height:2.1rem;border:1px solid var(--border);border-radius:.5rem;padding:0 .6rem;font-size:.75rem;color:var(--heading);background:var(--white);cursor:pointer}
+.report-filters label input[type=date]:focus{outline:none;border-color:var(--green)}
+
+/* Chat API mode: sender name kecil */
+.msg-sender{display:block;font-size:.65rem;font-weight:600;color:var(--text);margin-bottom:.2rem;text-transform:uppercase;letter-spacing:.04em}
+
+/* form-alert success/error (jika belum ada) */
+.form-alert{display:flex;align-items:center;gap:.5rem;padding:.65rem .9rem;border-radius:.6rem;font-size:.8rem;font-weight:500;margin:.5rem 0}
+.form-alert.success{background:#e9f7f1;color:var(--green)}
+.form-alert.error{background:#fdf0f0;color:var(--risk)}

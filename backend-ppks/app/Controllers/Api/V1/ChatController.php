@@ -1,0 +1,171 @@
+<?php
+
+namespace App\Controllers\Api\V1;
+
+use CodeIgniter\RESTful\ResourceController;
+use App\Models\RuangChatModel;
+use App\Models\PesanChatModel;
+use App\Models\LaporanModel;
+use Config\Services;
+
+/**
+ * ChatController
+ *
+ * GET  /api/v1/chat/ruang                      – daftar ruang chat (search + filter unread)
+ * GET  /api/v1/chat/ruang/{id_ruang}/pesan     – riwayat pesan (search isi)
+ * POST /api/v1/chat/ruang/{id_ruang}/pesan     – kirim pesan baru
+ */
+class ChatController extends ResourceController
+{
+    protected $format = 'json';
+
+    // ----------------------------------------------------------------
+    // GET /api/v1/chat/ruang
+    // ----------------------------------------------------------------
+    public function daftarRuang()
+    {
+        $session  = Services::session();
+        $petugas  = $session->get('ppks_petugas');
+        $role     = $petugas['role'];
+        $idPetugas= (int) $petugas['id_petugas'];
+
+        $searchTiket = $this->request->getGet('search') ?? '';
+        $onlyUnread  = $this->request->getGet('unread') === '1';
+
+        $db = \Config\Database::connect();
+
+        $builder = $db->table('ruang_chat rc')
+            ->select('rc.id_ruang, rc.id_laporan, rc.jenis_ruang, rc.status_ruang, rc.updated_at,
+                      l.nomor_tiket, l.status_laporan,
+                      (SELECT COUNT(*) FROM pesan_chat_privat p
+                       WHERE p.id_ruang = rc.id_ruang AND p.is_read = 0
+                       AND p.peran_pengirim NOT IN ("admin","pendamping")) AS unread_count')
+            ->join('laporan l', 'l.id_laporan = rc.id_laporan')
+            ->where('rc.status_ruang', 'aktif');
+
+        if ($role === 'pendamping') {
+            $builder->join('distribusi_rujukan dr',
+                'dr.id_laporan = rc.id_laporan AND dr.id_petugas_tujuan = ' . $idPetugas)
+                ->whereIn('rc.jenis_ruang', ['pendamping_psikolog', 'pendamping_hukum']);
+        }
+
+        if ($searchTiket) {
+            $builder->like('l.nomor_tiket', $searchTiket);
+        }
+
+        if ($onlyUnread) {
+            $builder->having('unread_count >', 0);
+        }
+
+        $ruang = $builder->orderBy('rc.updated_at', 'DESC')->get()->getResultArray();
+
+        return $this->respond([
+            'status' => 'success',
+            'total'  => count($ruang),
+            'data'   => $ruang,
+        ]);
+    }
+
+    // ----------------------------------------------------------------
+    // GET /api/v1/chat/ruang/{id_ruang}/pesan
+    // ----------------------------------------------------------------
+    public function pesanRuang($idRuang = null)
+    {
+        $session  = Services::session();
+        $petugas  = $session->get('ppks_petugas');
+
+        // Validasi akses ke ruang ini
+        $ruangModel = new RuangChatModel();
+        $ruang = $ruangModel->find((int) $idRuang);
+
+        if (! $ruang) {
+            return $this->failNotFound('Ruang chat tidak ditemukan.');
+        }
+
+        $this->checkRuangAccess($ruang, $petugas);
+
+        $search = $this->request->getGet('search');
+
+        $pesanModel = new PesanChatModel();
+        $pesan = $pesanModel->getPesan((int) $idRuang, $search ?: null);
+
+        // Tandai pesan masuk sudah dibaca
+        $pesanModel->tandaiDibaca((int) $idRuang, $petugas['role']);
+
+        return $this->respond([
+            'status'   => 'success',
+            'id_ruang' => (int) $idRuang,
+            'total'    => count($pesan),
+            'pesan'    => $pesan,
+        ]);
+    }
+
+    // ----------------------------------------------------------------
+    // POST /api/v1/chat/ruang/{id_ruang}/pesan
+    // ----------------------------------------------------------------
+    public function kirimPesan($idRuang = null)
+    {
+        $session  = Services::session();
+        $petugas  = $session->get('ppks_petugas');
+
+        $ruangModel = new RuangChatModel();
+        $ruang = $ruangModel->find((int) $idRuang);
+
+        if (! $ruang) {
+            return $this->failNotFound('Ruang chat tidak ditemukan.');
+        }
+
+        if ($ruang['status_ruang'] !== 'aktif') {
+            return $this->fail('Ruang chat sudah diarsipkan dan tidak bisa menerima pesan baru.', 403);
+        }
+
+        $input = $this->request->getJSON(true) ?? $this->request->getPost();
+
+        if (empty(trim($input['isi_pesan'] ?? ''))) {
+            return $this->failValidationErrors('isi_pesan wajib diisi.');
+        }
+
+        $pesanModel = new PesanChatModel();
+        $pesanModel->insert([
+            'id_ruang'              => (int) $idRuang,
+            'id_laporan'            => (int) $ruang['id_laporan'],
+            'peran_pengirim'        => $petugas['role'],
+            'id_petugas_pengirim'   => (int) $petugas['id_petugas'],
+            'nama_tampilan_pengirim'=> $petugas['nama'] . ' (' . ucfirst($petugas['role']) . ')',
+            'isi_pesan'             => $input['isi_pesan'],
+            'lampiran_path'         => $input['lampiran_path'] ?? null,
+            'status_pesan'          => 'terkirim',
+            'is_read'               => 0,
+        ]);
+
+        // Update timestamp ruang agar muncul di atas daftar
+        $ruangModel->update((int) $idRuang, ['updated_at' => date('Y-m-d H:i:s')]);
+
+        return $this->respondCreated([
+            'status'  => 'success',
+            'message' => 'Pesan berhasil dikirim.',
+        ]);
+    }
+
+    // ----------------------------------------------------------------
+    // Guard: pastikan pendamping hanya akses ruang yang sesuai
+    // ----------------------------------------------------------------
+    private function checkRuangAccess(array $ruang, array $petugas): void
+    {
+        if ($petugas['role'] === 'admin') return;
+
+        // Pendamping hanya boleh akses ruang yang terkait penugasannya
+        if ($ruang['id_penugasan']) {
+            $db = \Config\Database::connect();
+            $penugasan = $db->table('distribusi_rujukan')
+                ->where('id_penugasan', $ruang['id_penugasan'])
+                ->where('id_petugas_tujuan', $petugas['id_petugas'])
+                ->get()
+                ->getRowArray();
+
+            if (! $penugasan) {
+                throw new \CodeIgniter\Exceptions\PageNotFoundException('Ruang chat tidak ditemukan.');
+            }
+        }
+    }
+}
