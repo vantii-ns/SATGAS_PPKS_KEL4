@@ -1082,9 +1082,11 @@ const initialData: ReportData = {
 export function ReportWizard({
   close,
   finish,
+  allowOfflineDemo = false,
 }: {
   close: () => void
   finish: (id: string, data: ReportData, submittedAt: string) => void
+  allowOfflineDemo?: boolean
 }) {
   const [step, setStep] = useState(1)
   const [data, setData] = useState(initialData)
@@ -1093,6 +1095,7 @@ export function ReportWizard({
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [submitError, setSubmitError] = useState("")   // error dari server
   const [submitting, setSubmitting] = useState(false)
+  const [offlineDemoAvailable, setOfflineDemoAvailable] = useState(false)
   const [ticket, setTicket] = useState(
     () =>
       `PPKS-${new Date().toISOString().slice(2, 10).replace(/-/g, "")}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
@@ -1236,8 +1239,16 @@ export function ReportWizard({
           ? err.message
           : "Terjadi kesalahan saat mengirim laporan. Periksa koneksi dan coba lagi."
       setSubmitError(msg)
+      setOfflineDemoAvailable(allowOfflineDemo && err instanceof ApiError && err.status === 0)
       setSubmitting(false)
     }
+  }
+  const continueOfflineDemo = () => {
+    setSubmittedAt(new Date().toLocaleString("id-ID"))
+    setSavedToDb(false)
+    setSuccess(true)
+    setSubmitError("")
+    setOfflineDemoAvailable(false)
   }
   if (success)
     return (
@@ -1399,6 +1410,11 @@ export function ReportWizard({
                   <Icon name="help" size={15} />
                   <span>{submitError}</span>
                 </div>
+              )}
+              {offlineDemoAvailable && (
+                <Button kind="outline" onClick={continueOfflineDemo}>
+                  Simpan sebagai simulasi sesi ini
+                </Button>
               )}
             </div>
             <Button

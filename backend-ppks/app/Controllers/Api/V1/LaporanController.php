@@ -33,6 +33,9 @@ class LaporanController extends ResourceController
         helper('enkripsi');
 
         $input = $this->request->getJSON(true) ?? $this->request->getPost();
+        if (! is_array($input)) {
+            $input = [];
+        }
 
         // --- Validasi field wajib ---
         $required = ['metode_pelaporan', 'peran_pelapor', 'jenis_kelamin',
@@ -41,9 +44,13 @@ class LaporanController extends ResourceController
                      'persetujuan_privasi', 'terlapor'];
 
         foreach ($required as $f) {
-            if (empty($input[$f]) && $input[$f] !== 0 && $input[$f] !== false) {
+            if (! array_key_exists($f, $input)
+                || (empty($input[$f]) && $input[$f] !== 0 && $input[$f] !== false)) {
                 return $this->failValidationErrors("Field '{$f}' wajib diisi.");
             }
+        }
+        if (! in_array($input['persetujuan_privasi'], [true, 1, '1'], true)) {
+            return $this->failValidationErrors('Persetujuan privasi wajib diberikan.');
         }
 
         // Validasi nilai enum

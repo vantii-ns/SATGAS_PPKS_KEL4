@@ -11,6 +11,10 @@ $routes->get('/', 'Home::index');
 
 $routes->group('api/v1', ['namespace' => 'App\Controllers\Api'], static function ($routes) {
 
+    $routes->options('(:any)', static function () {
+        return service('response')->setStatusCode(204);
+    });
+
     // ---- Master / Form Options ----
     $routes->get('master/form-options', 'V1\MasterController::formOptions');
 

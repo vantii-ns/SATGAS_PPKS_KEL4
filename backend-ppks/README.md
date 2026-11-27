@@ -25,7 +25,7 @@ lalu kalian ada di bagian params, lalu send hasil harus
 STRUKTUR FOLDER BACKEND
 backend-ppks/app/
 ├── Config/
-│   ├── Cors.php                  # Mengizinkan akses API dari frontend React (localhost:5173)
+│   ├── Cors.php                  # Mengizinkan akses API dari frontend React (localhost:8443/5173)
 │   └── Routes.php                # Daftar seluruh endpoint API (/api/...)
 ├── Filters/
 │   ├── AuthFilter.php            # Validasi token JWT untuk rute internal (Admin & Pendamping)

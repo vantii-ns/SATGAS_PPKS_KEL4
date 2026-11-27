@@ -132,6 +132,28 @@ function statusDbToUi(s: string): Status {
   return m[s] ?? "Diterima"
 }
 
+function mapApiReport(item: Api.LaporanItem): DemoReport {
+  return {
+    id: item.nomor_tiket,
+    idLaporan: item.id_laporan,
+    data: { ...seedData, type: String(item.id_jenis_kejadian), date: item.tanggal_kejadian },
+    submittedAt: item.created_at,
+    status: statusDbToUi(item.status_laporan),
+    statusDb: item.status_laporan,
+    verified: item.status_laporan !== "baru",
+    assigned: false,
+    assignedType: null,
+    assignedTo: null,
+    distributionStatus: "Belum didistribusikan",
+    statusDescription: "",
+    supportStarted: false,
+    history: [],
+    notifications: [],
+    notes: [],
+    isLive: true,
+  }
+}
+
 // ─────────────────────────────────────────────
 // Shared UI
 // ─────────────────────────────────────────────
@@ -218,7 +240,7 @@ function PublicHome({ start, track, info }: { start: () => void; track: () => vo
             <Button onClick={start} icon="arrow">Buat laporan</Button>
             <Button kind="ghost" onClick={track}><Icon name="search" size={16} /> Lacak laporan</Button>
           </div>
-          <div className="prototype-note"><Icon name="help" size={14} /> Prototype memakai data simulasi dan belum terhubung server.</div>
+          <div className="prototype-note"><Icon name="help" size={14} /> Laporan nyata tersimpan di database jika backend aktif; akun simulasi hanya untuk demo.</div>
         </div>
         <div className="hero-symbol">
           <div>
@@ -395,7 +417,7 @@ function PrivateChat({ report, back }: { report: DemoReport; back: () => void })
 const faqs = [
   ["Apakah saya perlu membuat akun?", "Tidak. Pelapor dapat membuat laporan tanpa login."],
   ["Kontak apa yang wajib diisi?", "Email dan nomor handphone wajib untuk verifikasi serta notifikasi ID laporan."],
-  ["Apakah data tersimpan permanen?", "Tidak. Data hanya tersimpan selama sesi browser."],
+  ["Apakah data tersimpan permanen?", "Jika backend aktif, laporan tersimpan di database. Jika backend tidak tersedia dan Anda memilih simulasi, data hanya ada selama sesi browser yang sama."],
   ["Mengapa tidak ada kontak darurat?", "Prototype tidak menampilkan kanal yang belum diverifikasi resmi."],
 ]
 function HelpCenter() {
@@ -603,27 +625,63 @@ function Dashboard({ role, petugas, reports, open }: { role: Role; petugas: Petu
   const [apiStats, setApiStats] = useState<Record<string, number> | null>(null)
   const [tren, setTren] = useState<{ bulan: string; total: number }[]>([])
   const [loadingStats, setLoadingStats] = useState(false)
+  const [statsError, setStatsError] = useState("")
+  const [apiReports, setApiReports] = useState<DemoReport[] | null>(null)
+  const [loadingReports, setLoadingReports] = useState(false)
+  const [reportsError, setReportsError] = useState("")
+  const [refreshKey, setRefreshKey] = useState(0)
 
   useEffect(() => {
-    if (role !== "admin") return
+    if (role !== "admin" || !petugas.isLive) return
     setLoadingStats(true)
+    setStatsError("")
     Api.getStatistikDashboard()
       .then((res) => { setApiStats(res.data.distribusi_status); setTren(res.data.tren_bulanan) })
-      .catch(() => { setApiStats(null) })
+      .catch((error) => {
+        setApiStats(null)
+        setStatsError(error instanceof Error ? error.message : "Gagal memuat statistik dari server.")
+      })
       .finally(() => setLoadingStats(false))
-  }, [role])
+  }, [role, petugas.isLive])
+
+  useEffect(() => {
+    if (role !== "admin" || !petugas.isLive) return
+    let active = true
+    setLoadingReports(true)
+    setReportsError("")
+    Api.getLaporan()
+      .then((items) => {
+        if (active) setApiReports(items.map(mapApiReport))
+      })
+      .catch((error) => {
+        if (!active) return
+        setApiReports([])
+        setReportsError(error instanceof Error ? error.message : "Gagal memuat laporan dari server.")
+      })
+      .finally(() => {
+        if (active) setLoadingReports(false)
+      })
+    return () => { active = false }
+  }, [role, petugas.isLive, refreshKey])
 
   const list = role === "admin"
-    ? reports
+    ? petugas.isLive ? apiReports ?? [] : reports
     : reports.filter((r) => r.assignedTo && companionsFallback.find((c) => c.id === r.assignedTo)?.role === role)
 
   const dist = apiStats ?? {}
+  const liveReports = apiReports ?? []
   const stats = role === "admin"
     ? [
-        ["Total laporan", (dist._total ?? Object.values(dist).filter((_, i) => !Object.keys(dist)[i].startsWith("_")).reduce((a: number, b) => a + (b as number), 0)) || reports.length, "file"],
-        ["Laporan baru", dist._baru ?? dist.baru ?? reports.filter((r) => !r.verified).length, "bell"],
-        ["Dalam proses", dist._dalam_proses ?? (dist.terverifikasi ?? 0) + (dist.ditugaskan ?? 0) + (dist.dalam_pendampingan ?? 0), "clock"],
-        ["Selesai", dist._selesai ?? dist.selesai ?? reports.filter((r) => r.status === "Selesai").length, "check"],
+        ["Total laporan", dist._total ?? (petugas.isLive ? liveReports.length : reports.length), "file"],
+        ["Laporan baru", dist._baru ?? dist.baru ?? (petugas.isLive
+          ? liveReports.filter((r) => r.statusDb === "baru").length
+          : reports.filter((r) => !r.verified).length), "bell"],
+        ["Dalam proses", dist._dalam_proses ?? (petugas.isLive
+          ? liveReports.filter((r) => ["terverifikasi", "ditugaskan", "dalam_pendampingan"].includes(r.statusDb ?? "")).length
+          : reports.filter((r) => ["Dalam Verifikasi", "Dalam Penanganan"].includes(r.status)).length), "clock"],
+        ["Selesai", dist._selesai ?? dist.selesai ?? (petugas.isLive
+          ? liveReports.filter((r) => r.statusDb === "selesai").length
+          : reports.filter((r) => r.status === "Selesai").length), "check"],
       ]
     : [
         ["Kasus ditugaskan", list.length, "file"],
@@ -636,7 +694,9 @@ function Dashboard({ role, petugas, reports, open }: { role: Role; petugas: Petu
     <main className="internal-content">
       {!petugas.isLive && <div className="data-label" style={{ marginBottom: 12 }}>DATA CONTOH · TERSIMPAN SELAMA SESI</div>}
       {petugas.isLive && loadingStats && <div className="data-label" style={{ marginBottom: 12 }}>MEMUAT DATA DARI DATABASE...</div>}
-      {petugas.isLive && !loadingStats && apiStats && <div className="data-label" style={{ marginBottom: 12 }}>DATA LIVE DARI DATABASE</div>}
+      {petugas.isLive && !loadingReports && apiReports && !reportsError && <div className="data-label" style={{ marginBottom: 12 }}>DATA LIVE DARI DATABASE</div>}
+      {statsError && <Alert kind="error">{statsError}</Alert>}
+      {reportsError && <Alert kind="error">{reportsError}</Alert>}
       <section className="internal-stats">
         {stats.map(([x, n, icon]) => (
           <article key={x as string}>
@@ -649,7 +709,9 @@ function Dashboard({ role, petugas, reports, open }: { role: Role; petugas: Petu
       <section className="dashboard-grid">
         <div className="internal-card">
           <Heading overline="LAPORAN TERBARU" title={role === "admin" ? "Daftar laporan masuk" : "Kasus yang ditugaskan"} />
-          {list.length ? (
+          {loadingReports && petugas.isLive ? (
+            <Empty title="Memuat laporan" text="Mengambil laporan terbaru dari database." />
+          ) : reportsError ? null : list.length ? (
             <div className="compact-list">
               {list.slice(0, 8).map((r) => (
                 <button key={r.id} onClick={() => open(r)}>
@@ -658,7 +720,13 @@ function Dashboard({ role, petugas, reports, open }: { role: Role; petugas: Petu
                 </button>
               ))}
             </div>
-          ) : <Empty title="Belum ada kasus" text="Kasus tampil setelah Admin membuat rujukan." />}
+          ) : <Empty
+            title={role === "admin" ? "Belum ada laporan masuk" : "Belum ada kasus"}
+            text={role === "admin" ? "Laporan yang dikirim akan tampil di sini." : "Kasus tampil setelah Admin membuat rujukan."}
+          />}
+          {role === "admin" && petugas.isLive && (
+            <Button kind="outline" disabled={loadingReports} onClick={() => setRefreshKey((key) => key + 1)}>Muat ulang laporan</Button>
+          )}
         </div>
         <div className="internal-card">
           <Heading overline="TREN BULANAN" title="6 bulan terakhir" />
@@ -702,37 +770,31 @@ function ReportListPage({ reports, petugas, open, openChat, assigned = false }: 
   const [q, setQ] = useState(""), [filter, setFilter] = useState("Semua")
   const [apiReports, setApiReports] = useState<DemoReport[] | null>(null)
   const [loading, setLoading] = useState(false)
+  const [apiError, setApiError] = useState("")
 
   useEffect(() => {
-    if (!petugas.isLive) return
+    if (!petugas.isLive) {
+      setApiReports(null)
+      setApiError("")
+      return
+    }
+    let active = true
     setLoading(true)
-    Api.getLaporan(filter !== "Semua" ? filter : undefined)
+    setApiError("")
+    Api.getLaporan()
       .then((items) => {
-        setApiReports(items.map((item) => ({
-          id: item.nomor_tiket,
-          idLaporan: item.id_laporan,
-          data: { ...seedData, type: String(item.id_jenis_kejadian), date: item.tanggal_kejadian },
-          submittedAt: item.created_at,
-          status: statusDbToUi(item.status_laporan),
-          statusDb: item.status_laporan,
-          verified: item.status_laporan !== "baru",
-          assigned: false,
-          assignedType: null,
-          assignedTo: null,
-          distributionStatus: "Belum didistribusikan" as const,
-          statusDescription: "",
-          supportStarted: false,
-          history: [],
-          notifications: [],
-          notes: [],
-          isLive: true,
-        })))
+        if (active) setApiReports(items.map(mapApiReport))
       })
-      .catch(() => setApiReports(null))
-      .finally(() => setLoading(false))
-  }, [petugas.isLive, filter])
+      .catch((error) => {
+        if (!active) return
+        setApiReports([])
+        setApiError(error instanceof Error ? error.message : "Gagal memuat laporan dari server.")
+      })
+      .finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
+  }, [petugas.isLive])
 
-  const source = petugas.isLive && apiReports ? apiReports : reports
+  const source = petugas.isLive ? apiReports ?? [] : reports
   const visible = source.filter((r) =>
     (r.id.toLowerCase().includes(q.toLowerCase()) || r.data.type.toLowerCase().includes(q.toLowerCase())) &&
     (filter === "Semua" || r.status === filter),
@@ -742,6 +804,8 @@ function ReportListPage({ reports, petugas, open, openChat, assigned = false }: 
     <main className="internal-content">
       {!petugas.isLive && <div className="data-label" style={{ marginBottom: 10 }}>DATA CONTOH · TERSIMPAN SELAMA SESI</div>}
       {petugas.isLive && loading && <div className="data-label" style={{ marginBottom: 10 }}>MEMUAT DARI DATABASE...</div>}
+      {petugas.isLive && !loading && apiReports && !apiError && <div className="data-label" style={{ marginBottom: 10 }}>DATA LIVE DARI DATABASE</div>}
+      {apiError && <Alert kind="error">{apiError}</Alert>}
       <div className="table-tools">
         <label><Icon name="search" size={17} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari ID atau jenis..." /></label>
         <select value={filter} onChange={(e) => setFilter(e.target.value)}>
@@ -752,8 +816,10 @@ function ReportListPage({ reports, petugas, open, openChat, assigned = false }: 
         </select>
       </div>
       <div className="internal-card table-card">
-        <Heading overline={petugas.isLive && apiReports ? "DATA LIVE" : "DATA CONTOH"} title={assigned ? "Kasus yang ditugaskan" : "Daftar laporan"} />
-        {visible.length ? (
+        <Heading overline={petugas.isLive ? "DATA LIVE" : "DATA CONTOH"} title={assigned ? "Kasus yang ditugaskan" : "Daftar laporan"} />
+        {loading && petugas.isLive ? (
+          <Empty title="Memuat laporan" text="Mengambil data terbaru dari database." />
+        ) : apiError ? null : visible.length ? (
           <div className="report-table">
             <div className="table-row table-head"><span>ID</span><span>Tanggal masuk</span><span>Jenis kejadian</span><span>Status</span><span>Aksi</span></div>
             {visible.map((r) => (
@@ -1835,7 +1901,7 @@ function Footer() {
     <footer className="public-footer">
       <Brand />
       <p>Tidak ada kanal kontak ditampilkan sebelum diverifikasi resmi.</p>
-      <span>Data demo fiktif dan tidak tersimpan permanen.</span>
+      <span>Data contoh bersifat fiktif; laporan nyata tersimpan permanen hanya jika backend aktif.</span>
     </footer>
   )
 }
@@ -1893,6 +1959,7 @@ export default function Prototype() {
       {wizard && (
         <ReportWizard
           close={() => setWizard(false)}
+          allowOfflineDemo
           finish={(id, data, submittedAt) => {
             setReports([{ id, data, submittedAt, status: "Diterima", verified: false, assigned: false, assignedType: null, assignedTo: null, distributionStatus: "Belum didistribusikan", statusDescription: "Laporan telah diterima dan menunggu verifikasi.", supportStarted: false, history: [{ label: "Laporan diterima", at: submittedAt, actor: "Sistem" }], notifications: [{ label: `ID ${id} ke ${data.email}`, state: "Email terkirim" }], notes: [] }, ...reports])
             setWizard(false)
