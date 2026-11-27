@@ -1,0 +1,1589 @@
+import { FormEvent, ReactNode, useState } from "react"
+
+type Page = "Beranda" | "Laporan Saya" | "Pesan & Konseling" | "Pusat Informasi" | "Peta Area Aman"
+type IconName = "home" | "file" | "message" | "book" | "map" | "shield" | "plus" | "arrow" | "clock" | "check" | "lock" | "heart" | "scale" | "bot" | "bell" | "help" | "chevron" | "search" | "send" | "upload" | "user" | "calendar" | "close"
+type IconProps = {
+  name: IconName
+  size?: number
+}
+type NavItem = {
+  label: Page
+  icon: IconName
+}
+type AvatarProps = {
+  initials: string
+  tone: string
+}
+type ReportFile = {
+  name: string
+  size: string
+  type: string
+}
+
+const paths: Record<IconName, ReactNode> = {
+  home: (
+    <>
+      <path d="m3 11 9-8 9 8" />
+      <path d="M5 10v10h14V10M9 20v-6h6v6" />
+    </>
+  ),
+  file: (
+    <>
+      <path d="M6 2h8l4 4v16H6z" />
+      <path d="M14 2v5h5M9 12h6M9 16h6" />
+    </>
+  ),
+  message: (
+    <>
+      <path d="M20 15a4 4 0 0 1-4 4H8l-5 3 1.5-5A8 8 0 1 1 20 15Z" />
+      <path d="M8 10h8M8 14h5" />
+    </>
+  ),
+  book: (
+    <>
+      <path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3Z" />
+      <path d="M7 4v16M18 7h2v13H7" />
+    </>
+  ),
+  map: (
+    <>
+      <path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Z" />
+      <path d="M9 3v15M15 6v15" />
+    </>
+  ),
+  shield: (
+    <>
+      <path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10Z" />
+      <path d="m9 12 2 2 4-5" />
+    </>
+  ),
+  plus: <path d="M12 5v14M5 12h14" />,
+  arrow: (
+    <>
+      <path d="M5 12h14" />
+      <path d="m14 7 5 5-5 5" />
+    </>
+  ),
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v6l4 2" />
+    </>
+  ),
+  check: <path d="m5 12 4 4L19 6" />,
+  lock: (
+    <>
+      <rect x="5" y="10" width="14" height="11" rx="2" />
+      <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" />
+    </>
+  ),
+  heart: (
+    <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
+  ),
+  scale: (
+    <>
+      <path d="M12 3v18M5 6h14M6 6l-3 6h6L6 6ZM18 6l-3 6h6l-3-6ZM7 21h10" />
+    </>
+  ),
+  bot: (
+    <>
+      <rect x="4" y="7" width="16" height="13" rx="3" />
+      <path d="M12 3v4M9 13h.01M15 13h.01M8 17h8" />
+    </>
+  ),
+  bell: (
+    <>
+      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
+    </>
+  ),
+  help: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.8 9a2.3 2.3 0 1 1 3.3 2.1c-.7.4-1.1.9-1.1 1.9M12 17h.01" />
+    </>
+  ),
+  chevron: <path d="m8 10 4 4 4-4" />,
+  search: (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-4-4" />
+    </>
+  ),
+  send: (
+    <>
+      <path d="m22 2-7 20-4-9-9-4Z" />
+      <path d="M22 2 11 13" />
+    </>
+  ),
+  upload: (
+    <>
+      <path d="M12 16V4M7 9l5-5 5 5" />
+      <path d="M4 17v3h16v-3" />
+    </>
+  ),
+  user: (
+    <>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 22a8 8 0 0 1 16 0" />
+    </>
+  ),
+  calendar: (
+    <>
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M7 3v4M17 3v4M3 10h18" />
+    </>
+  ),
+  close: <path d="m6 6 12 12M18 6 6 18" />,
+}
+
+export function Icon({ name, size = 20 }: IconProps) {
+  return (
+    <svg
+      className="icon"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      {paths[name]}
+    </svg>
+  )
+}
+
+export function Button({
+  children,
+  onClick,
+  kind = "primary",
+  type = "button",
+  icon,
+  disabled = false,
+}: {
+  children: ReactNode
+  onClick?: () => void
+  kind?: "primary" | "green" | "ghost" | "outline"
+  type?: "button" | "submit"
+  icon?: IconName
+  disabled?: boolean
+}) {
+  return (
+    <button
+      type={type}
+      onClick={onClick}
+      disabled={disabled}
+      className={`btn btn-${kind}`}
+    >
+      {children}
+      {icon && <Icon name={icon} size={16} />}
+    </button>
+  )
+}
+
+const nav: NavItem[] = [
+  { label: "Beranda", icon: "home" },
+  { label: "Laporan Saya", icon: "file" },
+  { label: "Pesan & Konseling", icon: "message" },
+  { label: "Pusat Informasi", icon: "book" },
+  { label: "Peta Area Aman", icon: "map" },
+]
+
+function Brand({ compact = false }: { compact?: boolean }) {
+  return (
+    <div className={`brand ${compact ? "brand-light" : ""}`}>
+      <div className="brand-mark">
+        <Icon name="shield" size={23} />
+      </div>
+      <div>
+        <strong>Sahabat Kampus</strong>
+        <span>Satgas PPKS UINSA</span>
+      </div>
+    </div>
+  )
+}
+
+function Sidebar({
+  active,
+  setActive,
+}: {
+  active: Page
+  setActive: (p: Page) => void
+}) {
+  return (
+    <aside className="sidebar">
+      <Brand />
+      <div className="side-divider" />
+      <div className="nav-label">MENU UTAMA</div>
+      <nav>
+        {nav.map((item) => (
+          <button
+            key={item.label}
+            className={`nav-item ${active === item.label ? "active" : ""}`}
+            onClick={() => setActive(item.label)}
+          >
+            <Icon name={item.icon} />
+            <span>{item.label}</span>
+            {item.label === "Pesan & Konseling" && <b className="badge">2</b>}
+          </button>
+        ))}
+      </nav>
+      <div className="side-spacer" />
+      <div className="privacy-card">
+        <span>
+          <Icon name="lock" size={16} />
+        </span>
+        <div>
+          <strong>Privasi Anda terjaga</strong>
+          <p>Hanya Anda dan petugas berwenang yang dapat mengakses laporan.</p>
+        </div>
+      </div>
+      <button
+        className="help-link"
+        onClick={() => setActive("Pusat Informasi")}
+      >
+        <Icon name="help" />
+        <span>Pusat Bantuan</span>
+        <Icon name="arrow" size={15} />
+      </button>
+    </aside>
+  )
+}
+
+function Header({ active }: { active: Page }) {
+  return (
+    <header className="topbar">
+      <div>
+        <span>RUANG AMAN KAMPUS</span>
+        <h1>{active}</h1>
+      </div>
+      <div className="header-actions">
+        <button className="bell" aria-label="Notifikasi">
+          <Icon name="bell" />
+          <i />
+        </button>
+        <div className="profile">
+          <div className="avatar">NA</div>
+          <div>
+            <strong>Najla Amira</strong>
+            <span>Mahasiswa</span>
+          </div>
+          <Icon name="chevron" size={16} />
+        </div>
+      </div>
+    </header>
+  )
+}
+
+function Home({
+  startReport,
+  goReports,
+}: {
+  startReport: () => void
+  goReports: () => void
+}) {
+  const services = [
+    [
+      "heart",
+      "rose",
+      "Pendampingan Psikologis",
+      "Ruang aman untuk bercerita bersama konselor profesional.",
+    ],
+    [
+      "scale",
+      "gold",
+      "Bantuan & Pendampingan Hukum",
+      "Pahami hak dan pilihan hukum Anda bersama pendamping.",
+    ],
+    [
+      "bot",
+      "blue",
+      "Sahabat AI 24 Jam",
+      "Dapatkan panduan awal kapan pun Anda membutuhkannya.",
+    ],
+  ] as const
+  return (
+    <main className="content">
+      <section className="hero">
+        <div className="hero-copy">
+          <div className="eyebrow light">
+            <Icon name="shield" size={13} /> RUANG AMAN UNTUK ANDA
+          </div>
+          <h2>
+            Anda tidak harus
+            <br />
+            menghadapinya sendiri.
+          </h2>
+          <p>
+            Kami hadir untuk mendengar, melindungi, dan mendampingi Anda—tanpa
+            menghakimi. Setiap langkah sepenuhnya dalam kendali Anda.
+          </p>
+          <div className="hero-actions">
+            <Button onClick={startReport} icon="arrow">
+              Buat laporan aman
+            </Button>
+            <Button kind="ghost">
+              <Icon name="message" size={16} /> Bicara dengan Sahabat AI
+            </Button>
+          </div>
+          <div className="anon-note">
+            <Icon name="lock" size={14} /> Anda dapat melapor secara anonim.
+            Identitas Anda selalu dilindungi.
+          </div>
+        </div>
+        <div className="hero-art">
+          <div className="orb orb-1" />
+          <div className="orb orb-2" />
+          <div className="hero-shield">
+            <Icon name="shield" size={92} />
+            <div className="heart-dot">
+              <Icon name="heart" size={25} />
+            </div>
+          </div>
+          <div className="safe-float">
+            <span>
+              <Icon name="lock" size={14} />
+            </span>
+            <div>
+              <strong>Data terlindungi</strong>
+              <small>Terenkripsi & rahasia</small>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div className="section-head">
+        <div>
+          <span>LAYANAN UNTUK ANDA</span>
+          <h3>Apa yang Anda butuhkan hari ini?</h3>
+        </div>
+      </div>
+      <section className="service-grid">
+        {services.map(([icon, tone, title, text]) => (
+          <button className="service-card" key={title}>
+            <span className={`service-icon ${tone}`}>
+              <Icon name={icon} />
+            </span>
+            <div>
+              <h4>{title}</h4>
+              <p>{text}</p>
+              <b>
+                Pelajari layanan <Icon name="arrow" size={13} />
+              </b>
+            </div>
+          </button>
+        ))}
+      </section>
+      <div className="section-head report-heading">
+        <div>
+          <span>PERKEMBANGAN TERBARU</span>
+          <h3>Laporan Anda</h3>
+        </div>
+        <button onClick={goReports}>
+          Lihat semua <Icon name="arrow" size={14} />
+        </button>
+      </div>
+      <section className="updates">
+        <Update
+          icon="file"
+          title="Laporan perundungan"
+          id="PPKS-260314"
+          text="Tim PPKS sedang meninjau laporan Anda"
+          status="Dalam peninjauan"
+          progress={2}
+        />
+        <Update
+          icon="message"
+          title="Pesan dari pendamping"
+          id="Hari ini, 09.42"
+          text="Ayu Rahma mengirim pesan baru untuk Anda"
+          status="Pesan baru"
+          progress={3}
+        />
+      </section>
+    </main>
+  )
+}
+
+function Update({
+  icon,
+  title,
+  id,
+  text,
+  status,
+  progress,
+}: {
+  icon: IconName
+  title: string
+  id: string
+  text: string
+  status: string
+  progress: number
+}) {
+  return (
+    <div className="update-row">
+      <div className="update-icon">
+        <Icon name={icon} />
+      </div>
+      <div className="update-copy">
+        <div>
+          <h4>{title}</h4>
+          <span>{id}</span>
+        </div>
+        <p>{text}</p>
+      </div>
+      <div className="mini-progress">
+        {[1, 2, 3].map((n) => (
+          <i key={n} className={n <= progress ? "on" : ""} />
+        ))}
+      </div>
+      <span className="status">{status}</span>
+      <button aria-label="Detail">
+        <Icon name="chevron" size={17} />
+      </button>
+    </div>
+  )
+}
+
+const reports = [
+  {
+    id: "PPKS-260314",
+    title: "Laporan perundungan",
+    date: "14 Maret 2026",
+    status: "Dalam peninjauan",
+    progress: 55,
+    team: "PPKS Fakultas",
+    update: "Diperbarui 2 hari lalu",
+  },
+  {
+    id: "PPKS-260208",
+    title: "Konsultasi keamanan",
+    date: "8 Februari 2026",
+    status: "Selesai",
+    progress: 100,
+    team: "PPKS Universitas",
+    update: "Selesai 24 Februari 2026",
+  },
+  {
+    id: "PPKS-251122",
+    title: "Laporan area rawan",
+    date: "22 November 2025",
+    status: "Ditindaklanjuti",
+    progress: 78,
+    team: "PPKS Fakultas",
+    update: "Diperbarui 5 hari lalu",
+  },
+]
+
+function Reports({ startReport }: { startReport: () => void }) {
+  const [filter, setFilter] = useState("Semua")
+  const visible = reports.filter((r) =>
+    filter === "Semua" || filter === "Selesai"
+      ? filter === "Semua" || r.status === "Selesai"
+      : r.status !== "Selesai",
+  )
+  return (
+    <main className="content page-stack">
+      <section className="private-banner">
+        <div>
+          <span>RUANG PRIVAT ANDA</span>
+          <h2>Semua laporan, dalam kendali Anda.</h2>
+          <p>Pantau progres dan terhubung dengan tim pendamping secara aman.</p>
+        </div>
+        <Button onClick={startReport} icon="plus">
+          Buat laporan baru
+        </Button>
+      </section>
+      <section className="stats">
+        {[
+          ["03", "Total laporan", "file"],
+          ["02", "Dalam proses", "clock"],
+          ["01", "Telah selesai", "check"],
+          ["01", "Pesan baru", "message"],
+        ].map(([num, label, icon]) => (
+          <div className="stat" key={label}>
+            <span className="stat-icon">
+              <Icon name={icon as IconName} />
+            </span>
+            <div>
+              <strong>{num}</strong>
+              <p>{label}</p>
+            </div>
+          </div>
+        ))}
+      </section>
+      <section className="report-panel">
+        <div className="panel-top">
+          <div>
+            <span className="mini-label">RIWAYAT LAPORAN</span>
+            <h3>Laporan Anda</h3>
+          </div>
+          <div className="filters">
+            {["Semua", "Diproses", "Selesai"].map((f) => (
+              <button
+                className={f === filter ? "active" : ""}
+                onClick={() => setFilter(f)}
+                key={f}
+              >
+                {f}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="report-list">
+          {visible.map((r) => (
+            <article className="report-card" key={r.id}>
+              <div className="report-main">
+                <div className="report-mark">LP</div>
+                <div>
+                  <span>{r.id}</span>
+                  <h4>{r.title}</h4>
+                  <p>
+                    <Icon name="calendar" size={13} />
+                    {r.date}
+                    <i />
+                    Ditangani {r.team}
+                  </p>
+                </div>
+              </div>
+              <div className="report-side">
+                <div>
+                  <span
+                    className={`status ${r.status === "Selesai" ? "done" : ""}`}
+                  >
+                    {r.status}
+                  </span>
+                  <b>{r.progress}%</b>
+                </div>
+                <div className="progress">
+                  <i style={{ width: `${r.progress}%` }} />
+                </div>
+                <div className="report-bottom">
+                  <small>{r.update}</small>
+                  <button>
+                    Lihat detail <Icon name="arrow" size={13} />
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    </main>
+  )
+}
+
+const contacts = [
+  {
+    name: "Ayu Rahma, M.Psi.",
+    role: "Konselor Psikologis",
+    initials: "AR",
+    color: "rose",
+    preview: "Terima kasih sudah mau bercerita...",
+    time: "09.42",
+    unread: 2,
+  },
+  {
+    name: "Tim PPKS Fakultas",
+    role: "Petugas Penanganan",
+    initials: "TP",
+    color: "green",
+    preview: "Laporan Anda sedang kami tinjau.",
+    time: "Kemarin",
+  },
+  {
+    name: "Dimas H., S.H.",
+    role: "Pendamping Hukum",
+    initials: "DH",
+    color: "gold",
+    preview: "Saya siap membantu menjelaskan...",
+    time: "Senin",
+  },
+]
+
+function Messages() {
+  const [selected, setSelected] = useState(0)
+  const [draft, setDraft] = useState("")
+  const [messages, setMessages] = useState([
+    {
+      mine: false,
+      text: "Halo Najla, saya Ayu. Saya akan mendampingi Anda di ruang ini. Semua yang Anda sampaikan bersifat rahasia.",
+      time: "09.30",
+    },
+    {
+      mine: true,
+      text: "Terima kasih, Kak. Saya masih sedikit bingung harus mulai bercerita dari mana.",
+      time: "09.36",
+    },
+    {
+      mine: false,
+      text: "Tidak apa-apa. Kita bisa mulai perlahan, dari bagian yang paling nyaman untuk Anda ceritakan.",
+      time: "09.42",
+    },
+  ])
+  const send = (e?: FormEvent) => {
+    e?.preventDefault()
+    if (!draft.trim()) return
+    setMessages([
+      ...messages,
+      { mine: true, text: draft.trim(), time: "Sekarang" },
+    ])
+    setDraft("")
+  }
+  const person = contacts[selected]
+  return (
+    <main className="wide-content messages-layout">
+      <aside className="conversation-panel">
+        <div className="conversation-title">
+          <div>
+            <span className="mini-label">RUANG PRIVAT</span>
+            <h2>Pesan & Konseling</h2>
+          </div>
+          <button>
+            <Icon name="plus" />
+          </button>
+        </div>
+        <div className="encrypted">
+          <Icon name="lock" size={12} /> TERENKRIPSI
+        </div>
+        <label className="search">
+          <Icon name="search" size={17} />
+          <input placeholder="Cari percakapan..." />
+        </label>
+        <div className="conversation-list">
+          {contacts.map((c, i) => (
+            <button
+              className={`conversation ${selected === i ? "active" : ""}`}
+              key={c.name}
+              onClick={() => setSelected(i)}
+            >
+              <Avatar initials={c.initials} tone={c.color} />
+              <div>
+                <div>
+                  <strong>{c.name}</strong>
+                  <time>{c.time}</time>
+                </div>
+                <span>{c.role}</span>
+                <p>{c.preview}</p>
+              </div>
+              {c.unread && <b>{c.unread}</b>}
+            </button>
+          ))}
+        </div>
+        <div className="confidential">
+          <Icon name="shield" size={18} />
+          <p>
+            Percakapan ini bersifat rahasia dan hanya dapat diakses oleh Anda
+            dan pendamping.
+          </p>
+        </div>
+      </aside>
+      <section className="chat">
+        <header className="chat-header">
+          <Avatar initials={person.initials} tone={person.color} />
+          <div>
+            <h3>{person.name}</h3>
+            <span>
+              {person.role} <i /> Aktif
+            </span>
+          </div>
+          <button>
+            <Icon name="help" />
+          </button>
+        </header>
+        <div className="chat-body">
+          <div className="chat-date">HARI INI</div>
+          {messages.map((m, i) => (
+            <div className={`message ${m.mine ? "mine" : ""}`} key={i}>
+              <p>{m.text}</p>
+              <span>
+                {m.time}
+                {m.mine && "  ✓✓"}
+              </span>
+            </div>
+          ))}
+        </div>
+        <form className="composer" onSubmit={send}>
+          <div className="composer-input">
+            <Icon name="lock" size={14} />
+            <input
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              placeholder="Tulis pesan dengan aman..."
+            />
+          </div>
+          <Button type="submit" kind="green" icon="send">
+            Kirim
+          </Button>
+        </form>
+      </section>
+    </main>
+  )
+}
+
+function Avatar({ initials, tone }: AvatarProps) {
+  return <div className={`contact-avatar ${tone}`}>{initials}</div>
+}
+
+const articles = [
+  [
+    "Kenali Kekerasan",
+    "Mengenali bentuk kekerasan seksual dan perundungan",
+    "Pahami bentuk-bentuk perilaku yang termasuk kekerasan dan cara mengenalinya.",
+    "5 menit",
+    "rose",
+  ],
+  [
+    "Panduan Pelaporan",
+    "Apa yang terjadi setelah Anda membuat laporan?",
+    "Kenali setiap tahap penanganan agar Anda merasa lebih siap dan tenang.",
+    "7 menit",
+    "gold",
+  ],
+  [
+    "Hak Korban",
+    "Hak atas perlindungan dan pemulihan",
+    "Setiap korban berhak atas rasa aman, pendampingan, dan pemulihan.",
+    "6 menit",
+    "green",
+  ],
+  [
+    "Pencegahan",
+    "Membangun ruang kampus yang aman",
+    "Langkah sederhana yang dapat kita lakukan bersama untuk menjaga lingkungan kampus.",
+    "4 menit",
+    "blue",
+  ],
+]
+export function Information() {
+  const [topic, setTopic] = useState("Semua")
+  const [query, setQuery] = useState("")
+  const [selected, setSelected] = useState<typeof articles[number] | null>(null)
+  const visible = articles.filter(
+    (a) =>
+      (topic === "Semua" || a[0] === topic) &&
+      `${a[0]} ${a[1]} ${a[2]}`.toLowerCase().includes(query.toLowerCase()),
+  )
+  return (
+    <main className="content info-page">
+      <section className="info-hero">
+        <div>
+          <span className="eyebrow">PUSAT EDUKASI PPKS</span>
+          <h2>
+            Pengetahuan adalah awal
+            <br />
+            dari perlindungan.
+          </h2>
+          <p>
+            Temukan informasi tepercaya untuk membantu Anda memahami, mencegah,
+            dan mengambil langkah dengan aman.
+          </p>
+          <label className="info-search">
+            <Icon name="search" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Cari topik atau panduan..."
+            />
+          </label>
+        </div>
+        <div className="book-art">
+          <Icon name="book" size={74} />
+          <span>
+            <Icon name="shield" size={28} />
+          </span>
+        </div>
+      </section>
+      <div className="topic-filters">
+        {[
+          "Semua",
+          "Kenali Kekerasan",
+          "Panduan Pelaporan",
+          "Hak Korban",
+          "Pencegahan",
+        ].map((t) => (
+          <button
+            key={t}
+            className={topic === t ? "active" : ""}
+            onClick={() => setTopic(t)}
+          >
+            {t}
+          </button>
+        ))}
+      </div>
+      <section className="article-grid">
+        {visible.map((a, i) => (
+          <article className="article-card" key={a[1]}>
+            <div className={`article-visual ${a[4]}`}>
+              <span>{String(i + 1).padStart(2, "0")}</span>
+              <Icon
+                name={
+                  i === 0
+                    ? "shield"
+                    : i === 1
+                      ? "file"
+                      : i === 2
+                        ? "heart"
+                        : "book"
+                }
+                size={32}
+              />
+            </div>
+            <div>
+              <span className="mini-label">{a[0]}</span>
+              <h3>{a[1]}</h3>
+              <p>{a[2]}</p>
+              <footer>
+                <span>
+                  <Icon name="clock" size={13} />
+                  {a[3]} baca
+                </span>
+                <button onClick={() => setSelected(a)}>
+                  Baca selengkapnya <Icon name="arrow" size={13} />
+                </button>
+              </footer>
+            </div>
+          </article>
+        ))}
+      </section>
+      {!visible.length && (
+        <div className="info-empty">
+          <Icon name="search" size={25} />
+          <strong>Artikel tidak ditemukan</strong>
+          <p>Coba kata kunci atau kategori lain.</p>
+        </div>
+      )}
+      <section className="emergency">
+        <span>
+          <Icon name="help" size={21} />
+        </span>
+        <div>
+          <strong>Butuh bantuan segera?</strong>
+          <p>
+            Kanal bantuan resmi belum dicantumkan karena masih menunggu
+            verifikasi institusi.
+          </p>
+        </div>
+        <span className="verification-label">MENUNGGU VERIFIKASI</span>
+      </section>
+      {selected && (
+        <div className="article-modal" role="dialog" aria-modal="true">
+          <article>
+            <button
+              aria-label="Tutup artikel"
+              onClick={() => setSelected(null)}
+            >
+              <Icon name="close" />
+            </button>
+            <span className="mini-label">{selected[0]}</span>
+            <h2>{selected[1]}</h2>
+            <p>{selected[2]}</p>
+            <div className="article-copy">
+              <p>
+                Materi ringkas ini merupakan konten edukasi prototype. Informasi
+                kebijakan dan prosedur resmi perlu dicocokkan kembali dengan
+                pedoman Satgas PPKS UINSA yang berlaku.
+              </p>
+              <p>
+                Jika Anda ingin membuat laporan, gunakan alur pelaporan dan isi
+                hanya informasi yang nyaman Anda sampaikan.
+              </p>
+            </div>
+            <Button kind="green" onClick={() => setSelected(null)}>
+              Selesai membaca
+            </Button>
+          </article>
+        </div>
+      )}
+    </main>
+  )
+}
+
+const pins = [
+  {
+    name: "Gerbang Utama",
+    status: "Aman",
+    tone: "safe",
+    top: "69%",
+    left: "18%",
+  },
+  {
+    name: "Area Parkir Timur",
+    status: "Perlu diwaspadai",
+    tone: "risk",
+    top: "64%",
+    left: "77%",
+  },
+  {
+    name: "Koridor Gedung C",
+    status: "Perlu perhatian",
+    tone: "attention",
+    top: "30%",
+    left: "58%",
+  },
+  {
+    name: "Halte Kampus",
+    status: "Aman",
+    tone: "safe",
+    top: "20%",
+    left: "23%",
+  },
+]
+export function SafeMap() {
+  const [zone, setZone] = useState<typeof pins[number] | null>(null)
+  return (
+    <main className="wide-content map-layout">
+      <aside className="map-info">
+        <span className="eyebrow">
+          <Icon name="lock" size={12} /> DATA ANONIM
+        </span>
+        <h2>Peta Area Aman</h2>
+        <p>
+          Lihat gambaran tingkat keamanan area kampus berdasarkan laporan yang
+          telah dianonimkan.
+        </p>
+        <div className="legend">
+          <strong>TINGKAT KEAMANAN</strong>
+          <p>
+            <i className="safe" /> Relatif aman
+          </p>
+          <p>
+            <i className="attention" /> Perlu perhatian
+          </p>
+          <p>
+            <i className="risk" /> Perlu diwaspadai
+          </p>
+        </div>
+        <div className="map-stats">
+          <div>
+            <strong>12</strong>
+            <span>
+              Area telah
+              <br />
+              dipetakan
+            </span>
+          </div>
+          <div>
+            <Icon name="calendar" size={18} />
+            <span>
+              Diperbarui
+              <br />
+              <b>18 Maret 2026</b>
+            </span>
+          </div>
+        </div>
+        <div className="anon-box">
+          <Icon name="shield" size={18} />
+          <p>
+            Lokasi ditampilkan secara umum tanpa identitas atau detail pelapor.
+          </p>
+        </div>
+      </aside>
+      <section className="campus-map">
+        <div className="road road-a" />
+        <div className="road road-b" />
+        <div className="building b1">Fakultas Sains</div>
+        <div className="building b2">Gedung Rektorat</div>
+        <div className="building b3">Perpustakaan</div>
+        <div className="building b4">Sport Center</div>
+        <div className="building b5">Asrama Mahasiswa</div>
+        {pins.map((p) => (
+          <button
+            key={p.name}
+            className={`map-pin ${p.tone}`}
+            style={{ top: p.top, left: p.left }}
+            onClick={() => setZone(p)}
+          >
+            <i />
+            <span>{p.name}</span>
+          </button>
+        ))}
+        <div className="zoom">
+          <button>＋</button>
+          <button>−</button>
+        </div>
+        <div className="map-key">
+          <Icon name="map" size={14} /> KAMPUS UINSA
+        </div>
+        {zone && (
+          <div className="zone-card">
+            <button onClick={() => setZone(null)}>
+              <Icon name="close" size={16} />
+            </button>
+            <span className={`zone-dot ${zone.tone}`} />
+            <div>
+              <small>INFORMASI AREA</small>
+              <h3>{zone.name}</h3>
+              <p>
+                <i className={zone.tone} />
+                {zone.status}
+              </p>
+              <span>Data berdasarkan laporan anonim dan pemantauan area.</span>
+            </div>
+          </div>
+        )}
+      </section>
+    </main>
+  )
+}
+
+export type ReportData = {
+  method: string
+  role: string
+  type: string
+  date: string
+  time: string
+  location: string
+  story: string
+  files: ReportFile[]
+  phone: string
+  email: string
+  agree: boolean
+}
+const initialData: ReportData = {
+  method: "Identitas terlindungi",
+  role: "Korban langsung",
+  type: "",
+  date: "",
+  time: "",
+  location: "",
+  story: "",
+  files: [],
+  phone: "",
+  email: "",
+  agree: true,
+}
+export function ReportWizard({
+  close,
+  finish,
+}: {
+  close: () => void
+  finish: (id: string, data: ReportData, submittedAt: string) => void
+}) {
+  const [step, setStep] = useState(1)
+  const [data, setData] = useState(initialData)
+  const [success, setSuccess] = useState(false)
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [submitting, setSubmitting] = useState(false)
+  const [ticket] = useState(
+    () =>
+      `PPKS-${new Date().toISOString().slice(2, 10).replace(/-/g, "")}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
+  )
+  const [submittedAt, setSubmittedAt] = useState("")
+  const set = (
+    key: keyof ReportData,
+    value: string | boolean | ReportData["files"],
+  ) => setData((d) => ({ ...d, [key]: value }))
+  const validateStep = () => {
+    const next: Record<string, string> = {}
+    if (step === 2) {
+      if (!data.type) next.type = "Pilih jenis kejadian untuk melanjutkan."
+      if (!data.date) next.date = "Tanggal kejadian wajib diisi."
+      else if (data.date > new Date().toISOString().slice(0, 10))
+        next.date = "Tanggal kejadian tidak boleh setelah hari ini."
+    }
+    if (step === 3 && !data.story.trim())
+      next.story = "Kronologi wajib diisi agar laporan dapat ditinjau."
+    if (step === 4) {
+      if (!/^[0-9+][0-9\s-]{8,14}$/.test(data.phone.trim()))
+        next.phone = "Masukkan nomor handphone yang valid (9–15 digit)."
+      if (!data.agree) next.agree = "Persetujuan diperlukan untuk melanjutkan."
+    }
+    setErrors(next)
+    return !Object.keys(next).length
+  }
+  const next = () => {
+    if (validateStep()) setStep(step + 1)
+  }
+  const submit = () => {
+    if (submitting) return
+    setSubmitting(true)
+    const stamp = new Date().toLocaleString("id-ID")
+    setSubmittedAt(stamp)
+    window.setTimeout(() => {
+      setSuccess(true)
+      setSubmitting(false)
+    }, 450)
+  }
+  if (success)
+    return (
+      <div className="modal-overlay">
+        <section className="success-card">
+          <div className="success-icon">
+            <Icon name="check" size={35} />
+          </div>
+          <span className="mini-label">LAPORAN SIMULASI BERHASIL DIBUAT</span>
+          <h2>Terima kasih sudah mempercayai kami.</h2>
+          <p>
+            Simpan ID laporan ini untuk pelacakan. Data prototype hanya
+            tersimpan selama sesi ini dan belum dikirim ke server.
+          </p>
+          <div className="ticket">
+            <span>ID LAPORAN ANDA</span>
+            <strong>{ticket}</strong>
+            <button onClick={() => navigator.clipboard?.writeText(ticket)}>
+              Salin ID
+            </button>
+          </div>
+          <p className="submitted-time">
+            Dibuat pada {submittedAt} waktu lokal
+          </p>
+          <div className="next-steps">
+            <strong>CARA MELANJUTKAN</strong>
+            {[
+              "Simpan ID laporan dan nomor handphone",
+              "Buka halaman Lacak Laporan",
+              "Verifikasi akses demo untuk melihat status dan chat",
+            ].map((x, i) => (
+              <div key={x}>
+                <b>{i + 1}</b>
+                <span>{x}</span>
+              </div>
+            ))}
+          </div>
+          <Button
+            kind="green"
+            onClick={() => finish(ticket, data, submittedAt)}
+            icon="arrow"
+          >
+            Lacak laporan
+          </Button>
+        </section>
+      </div>
+    )
+  const titles = [
+    "Pilih cara melapor",
+    "Tentang kejadian",
+    "Ceritakan kejadian",
+    "Bukti & kontak",
+    "Tinjau laporan",
+  ]
+  return (
+    <div className="modal-overlay">
+      <section className="wizard">
+        <button className="wizard-close" onClick={close}>
+          <Icon name="close" />
+        </button>
+        <aside className="wizard-side">
+          <Brand compact />
+          <div className="wizard-intro">
+            <span>PELAPORAN AMAN</span>
+            <h2>Anda memegang kendali di setiap langkah.</h2>
+            <p>Isi sesuai kenyamanan Anda. Anda dapat berhenti kapan saja.</p>
+          </div>
+          <div className="stepper">
+            {titles.map((t, i) => (
+              <div
+                className={`${step === i + 1 ? "active" : ""} ${
+                  step > i + 1 ? "done" : ""
+                }`}
+                key={t}
+              >
+                <b>{step > i + 1 ? "✓" : i + 1}</b>
+                <span>
+                  <small>LANGKAH {i + 1}</small>
+                  {t}
+                </span>
+              </div>
+            ))}
+          </div>
+          <div className="wizard-safe">
+            <Icon name="help" size={15} /> Prototype frontend: perlindungan
+            akses produksi membutuhkan backend dan autentikasi.
+          </div>
+        </aside>
+        <div className="wizard-main">
+          <div className="wizard-progress">
+            <i style={{ width: `${step * 20}%` }} />
+          </div>
+          <div className="wizard-content">
+            <span className="mini-label">LANGKAH {step} DARI 5</span>
+            <h2>{titles[step - 1]}</h2>
+            <p className="step-lead">
+              {step === 1
+                ? "Tentukan bagaimana Anda ingin menyampaikan laporan ini."
+                : step === 2
+                  ? "Bagikan informasi dasar yang Anda ingat. Anda dapat melewati bagian yang belum siap diisi."
+                  : step === 3
+                    ? "Ceritakan dengan kata-kata Anda sendiri. Tidak perlu sempurna."
+                    : step === 4
+                      ? "Lampirkan bukti jika tersedia dan tentukan cara kami menghubungi Anda."
+                      : "Pastikan informasi berikut sesuai dengan yang ingin Anda sampaikan."}
+            </p>
+            {step === 1 && <StepOne data={data} set={set} />}{" "}
+            {step === 2 && <StepTwo data={data} set={set} errors={errors} />}{" "}
+            {step === 3 && <StepThree data={data} set={set} errors={errors} />}{" "}
+            {step === 4 && <StepFour data={data} set={set} errors={errors} />}{" "}
+            {step === 5 && <StepReview data={data} />}
+          </div>
+          <footer className="wizard-footer">
+            {step === 1 ? (
+              <Button kind="outline" onClick={close}>
+                Batal
+              </Button>
+            ) : (
+              <Button
+                kind="outline"
+                onClick={() => {
+                  setErrors({})
+                  setStep(step - 1)
+                }}
+              >
+                Kembali
+              </Button>
+            )}
+            <Button
+              disabled={submitting}
+              onClick={() => (step === 5 ? submit() : next())}
+              icon="arrow"
+            >
+              {submitting
+                ? "Memproses..."
+                : step === 5
+                  ? "Kirim laporan"
+                  : "Lanjutkan"}
+            </Button>
+          </footer>
+        </div>
+      </section>
+    </div>
+  )
+}
+
+function StepOne({
+  data,
+  set,
+}: {
+  data: ReportData
+  set: (k: keyof ReportData, v: string | boolean) => void
+}) {
+  return (
+    <>
+      <div className="choice-grid">
+        <button
+          className={data.method === "Identitas terlindungi" ? "selected" : ""}
+          onClick={() => set("method", "Identitas terlindungi")}
+        >
+          <span className="choice-icon">
+            <Icon name="shield" />
+          </span>
+          <em>Direkomendasikan</em>
+          <strong>Identitas terlindungi</strong>
+          <p>
+            Tim berwenang dapat menghubungi Anda. Tampilan identitas dibatasi
+            dalam simulasi.
+          </p>
+          <i className="radio" />
+        </button>
+        <button
+          className={data.method === "Laporkan secara anonim" ? "selected" : ""}
+          onClick={() => set("method", "Laporkan secara anonim")}
+        >
+          <span className="choice-icon">
+            <Icon name="user" />
+          </span>
+          <strong>Laporkan secara anonim</strong>
+          <p>
+            Tanpa nama. Nomor HP tetap diminta untuk verifikasi akses laporan.
+          </p>
+          <i className="radio" />
+        </button>
+      </div>
+      <div className="field-group">
+        <label>PERAN ANDA DALAM KEJADIAN INI</label>
+        <div className="role-grid">
+          {[
+            "Korban langsung",
+            "Saksi kejadian",
+            "Teman korban",
+            "Pihak lain yang mengetahui",
+          ].map((r) => (
+            <button
+              className={data.role === r ? "selected" : ""}
+              onClick={() => set("role", r)}
+              key={r}
+            >
+              <i className="radio" />
+              {r}
+            </button>
+          ))}
+        </div>
+      </div>
+    </>
+  )
+}
+function StepTwo({
+  data,
+  set,
+  errors,
+}: {
+  data: ReportData
+  set: (k: keyof ReportData, v: string) => void
+  errors?: Record<string, string>
+}) {
+  return (
+    <div className="form-grid">
+      <label className="full">
+        JENIS KEJADIAN
+        <select value={data.type} onChange={(e) => set("type", e.target.value)}>
+          <option value="">Pilih jenis kejadian</option>
+          <option>Kekerasan seksual</option>
+          <option>Perundungan / kekerasan mental</option>
+          <option>Intimidasi atau ancaman</option>
+          <option>Lainnya</option>
+        </select>
+        {errors?.type && <small className="field-error">{errors.type}</small>}
+        <small className="field-hint">
+          Daftar 16 jenis kejadian menunggu verifikasi naskah resmi PMA No. 73
+          Tahun 2022.
+        </small>
+      </label>
+      <label>
+        TANGGAL KEJADIAN
+        <input
+          type="date"
+          max={new Date().toISOString().slice(0, 10)}
+          value={data.date}
+          onChange={(e) => set("date", e.target.value)}
+        />
+        {errors?.date && <small className="field-error">{errors.date}</small>}
+      </label>
+      <label>
+        PERKIRAAN WAKTU
+        <input
+          type="time"
+          value={data.time}
+          onChange={(e) => set("time", e.target.value)}
+        />
+      </label>
+      <label className="full">
+        LOKASI KEJADIAN
+        <input
+          value={data.location}
+          onChange={(e) => set("location", e.target.value)}
+          placeholder="Contoh: Gedung C, lantai 2"
+        />
+      </label>
+      <div className="form-note full">
+        <Icon name="shield" size={17} />
+        <p>
+          Lokasi hanya digunakan untuk simulasi penanganan dan tidak ditampilkan
+          sebagai titik presisi.
+        </p>
+      </div>
+    </div>
+  )
+}
+function StepThree({
+  data,
+  set,
+  errors,
+}: {
+  data: ReportData
+  set: (k: keyof ReportData, v: string) => void
+  errors?: Record<string, string>
+}) {
+  return (
+    <div className="story-field">
+      <label>KRONOLOGI KEJADIAN</label>
+      <textarea
+        rows={9}
+        maxLength={2000}
+        value={data.story}
+        onChange={(e) => set("story", e.target.value)}
+        placeholder="Ceritakan kejadian secara berurutan..."
+      />
+      {errors?.story && <small className="field-error">{errors.story}</small>}
+      <div>
+        <span>
+          <Icon name="clock" size={12} /> Draf hanya tersimpan selama wizard ini
+          terbuka
+        </span>
+        <b>{data.story.length} / 2.000</b>
+      </div>
+      <aside>
+        <Icon name="heart" size={18} />
+        <p>
+          <strong>Luangkan waktu yang Anda butuhkan.</strong> Anda tidak harus
+          mengingat atau menuliskan semuanya sekaligus.
+        </p>
+      </aside>
+    </div>
+  )
+}
+function StepFour({
+  data,
+  set,
+  errors,
+}: {
+  data: ReportData
+  set: (k: keyof ReportData, v: string | boolean | ReportData["files"]) => void
+  errors?: Record<string, string>
+}) {
+  const addFiles = (list: FileList | null) => {
+    if (!list) return
+    const next = [
+      ...data.files,
+      ...Array.from(list).map((file) => ({
+        name: file.name,
+        size: `${(file.size / 1024 / 1024).toFixed(2)} MB`,
+        type: file.type || "Berkas",
+      })),
+    ]
+    set("files", next)
+  }
+  return (
+    <div className="evidence">
+      <label>
+        BUKTI PENDUKUNG <span>OPSIONAL · KONFIGURASI DEMO</span>
+      </label>
+      <label className="upload">
+        <input
+          type="file"
+          multiple
+          onChange={(e) => addFiles(e.target.files)}
+        />
+        <span>
+          <Icon name="upload" />
+        </span>
+        <strong>Klik untuk memilih satu atau beberapa berkas</strong>
+        <p>Jenis dan batas ukuran final menunggu kebijakan backend.</p>
+      </label>
+      {data.files.length > 0 && (
+        <div className="upload-list">
+          {data.files.map((file, i) => (
+            <div key={`${file.name}-${i}`}>
+              <Icon name="file" size={16} />
+              <span>
+                <strong>{file.name}</strong>
+                <small>
+                  {file.type} · {file.size} · Siap (simulasi)
+                </small>
+              </span>
+              <button
+                onClick={() =>
+                  set(
+                    "files",
+                    data.files.filter((_, n) => n !== i),
+                  )
+                }
+                aria-label={`Hapus ${file.name}`}
+              >
+                <Icon name="close" size={14} />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+      <label className="contact">
+        NOMOR HANDPHONE <b>WAJIB, TERMASUK LAPORAN ANONIM</b>
+        <input
+          value={data.phone}
+          onChange={(e) => set("phone", e.target.value)}
+          placeholder="Contoh: 081234567890"
+        />
+        {errors?.phone && <small className="field-error">{errors.phone}</small>}
+      </label>
+      <label className="contact">
+        EMAIL <span>OPSIONAL</span>
+        <input
+          type="email"
+          value={data.email}
+          onChange={(e) => set("email", e.target.value)}
+          placeholder="nama@email.com"
+        />
+      </label>
+      <label className="agree">
+        <input
+          type="checkbox"
+          checked={data.agree}
+          onChange={(e) => set("agree", e.target.checked)}
+        />
+        <i>
+          <Icon name="check" size={12} />
+        </i>
+        <span>
+          Saya menyetujui penggunaan kontak untuk verifikasi akses dan
+          komunikasi simulasi terkait laporan.
+        </span>
+      </label>
+      {errors?.agree && <small className="field-error">{errors.agree}</small>}
+    </div>
+  )
+}
+function StepReview({ data }: { data: ReportData }) {
+  const items = [
+    ["Metode pelaporan", data.method],
+    ["Peran Anda", data.role],
+    ["Jenis kejadian", data.type || "Belum dipilih"],
+    [
+      "Waktu & lokasi",
+      `${data.date || "Tanggal belum diisi"}${
+        data.time ? `, ${data.time}` : ""
+      } · ${data.location || "Lokasi belum diisi"}`,
+    ],
+    ["Kronologi", data.story || "Kronologi belum diisi"],
+    [
+      "Bukti pendukung",
+      data.files.length
+        ? data.files.map((f) => f.name).join(", ")
+        : "Belum dilampirkan",
+    ],
+    [
+      "Kontak verifikasi",
+      `${data.phone}${data.email ? ` · ${data.email}` : ""}`,
+    ],
+  ]
+  return (
+    <>
+      <div className="review-grid">
+        {items.map((x, i) => (
+          <div className={i === 4 ? "full" : ""} key={x[0]}>
+            <span>{x[0]}</span>
+            <p>{x[1]}</p>
+          </div>
+        ))}
+      </div>
+      <div className="assurance">
+        <Icon name="shield" size={20} />
+        <p>
+          <strong>Pengiriman ini masih berupa simulasi frontend.</strong>{" "}
+          Pembatasan akses produksi membutuhkan autentikasi, backend, dan
+          kebijakan institusi.
+        </p>
+      </div>
+    </>
+  )
+}
+
+export function LegacyApp() {
+  const [active, setActive] = useState<Page>("Beranda")
+  const [showReport, setShowReport] = useState(false)
+  const go = (p: Page) => setActive(p)
+  return (
+    <div className="app-shell">
+      <Sidebar active={active} setActive={go} />
+      <div className="workspace">
+        <Header active={active} />
+        {active === "Beranda" && (
+          <Home
+            startReport={() => setShowReport(true)}
+            goReports={() => go("Laporan Saya")}
+          />
+        )}{" "}
+        {active === "Laporan Saya" && (
+          <Reports startReport={() => setShowReport(true)} />
+        )}{" "}
+        {active === "Pesan & Konseling" && <Messages />}{" "}
+        {active === "Pusat Informasi" && <Information />}{" "}
+        {active === "Peta Area Aman" && <SafeMap />}
+      </div>
+      {showReport && (
+        <ReportWizard
+          close={() => setShowReport(false)}
+          finish={() => {
+            setShowReport(false)
+            go("Laporan Saya")
+          }}
+        />
+      )}
+    </div>
+  )
+}
