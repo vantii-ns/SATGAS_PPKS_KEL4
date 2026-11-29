@@ -60,9 +60,6 @@ CREATE TABLE `audit_aktivitas` (
 -- Dumping data untuk tabel `audit_aktivitas`
 --
 
-INSERT INTO `audit_aktivitas` (`id_audit`, `id_petugas`, `id_laporan`, `jenis_aktivitas`, `target_tabel`, `target_id`, `keterangan`, `ip_address`, `created_at`) VALUES
-(1, 1, 1, 'verifikasi', 'laporan', 1, 'Memverifikasi kelengkapan laporan PPKS-261106-A7K2', NULL, '2026-11-27 08:16:17'),
-(2, 1, 1, 'distribusi', 'distribusi_rujukan', 1, 'Menugaskan Dr. Nadia Putri (Psikolog)', NULL, '2026-11-27 08:16:17');
 
 -- --------------------------------------------------------
 
@@ -109,8 +106,6 @@ CREATE TABLE `distribusi_rujukan` (
 -- Dumping data untuk tabel `distribusi_rujukan`
 --
 
-INSERT INTO `distribusi_rujukan` (`id_penugasan`, `id_laporan`, `id_admin_pengirim`, `bidang_rujukan`, `unit_tujuan`, `id_petugas_tujuan`, `instruksi_penugasan`, `status_penugasan`, `tanggal_penugasan`, `updated_at`) VALUES
-(1, 1, 1, 'psikolog', 'Unit Layanan Konseling PPKS', 2, 'Utamakan konseling awal dan penyusunan rencana rasa aman berdasarkan persetujuan pelapor.', 'aktif', '2026-11-27 08:16:17', '2026-11-27 08:16:17');
 
 -- --------------------------------------------------------
 
@@ -149,8 +144,8 @@ CREATE TABLE `faq_bantuan` (
 --
 
 INSERT INTO `faq_bantuan` (`id_faq`, `pertanyaan`, `jawaban`, `urutan`, `is_active`) VALUES
-(1, 'Apakah saya harus membuat akun untuk melapor?', 'Tidak. Pelapor dapat langsung membuat laporan melalui satu alur anonim & identitas terlindungi tanpa membuat akun.', 1, 1),
-(2, 'Mengapa email dan nomor handphone wajib diisi?', 'Email wajib untuk pengiriman otomatis ID tiket laporan, sedangkan email dan nomor HP disimpan terenkripsi hanya untuk komunikasi tindak lanjut resmi oleh petugas berwenang.', 2, 1);
+(1, 'Apakah saya harus membuat akun untuk melapor?', 'Tidak. Pelapor dapat membuat laporan tanpa akun. Informasi kontak tetap diminta untuk verifikasi pelacakan dan komunikasi tindak lanjut, serta hanya dapat diakses petugas berwenang.', 1, 1),
+(2, 'Mengapa email dan nomor handphone wajib diisi?', 'Email dan nomor handphone digunakan untuk verifikasi pelacakan serta komunikasi tindak lanjut. Notifikasi email otomatis belum aktif; simpan nomor tiket setelah laporan berhasil dikirim dan gunakan nomor handphone terdaftar untuk melacak.', 2, 1);
 
 -- --------------------------------------------------------
 
@@ -219,8 +214,6 @@ CREATE TABLE `laporan` (
 -- Dumping data untuk tabel `laporan`
 --
 
-INSERT INTO `laporan` (`id_laporan`, `nomor_tiket`, `kode_verifikasi_akses`, `metode_pelaporan`, `peran_pelapor`, `jenis_kelamin`, `nama_pelapor_terenkripsi`, `email_pelapor`, `no_hp_pelapor`, `id_jenis_kejadian`, `tanggal_kejadian`, `perkiraan_waktu`, `id_lokasi`, `detail_lokasi_terbatas`, `kronologi`, `kebutuhan_pelapor`, `persetujuan_privasi`, `status_laporan`, `created_at`, `updated_at`) VALUES
-(1, 'PPKS-261106-A7K2', '849201', 'anonim_terlindungi', 'korban', 'perempuan', NULL, 0x70656c61706f722e61376b324073747564656e742e75696e73612e61632e6964, 0x303831323334353637383930, 1, '2026-11-05', 'Setelah perkuliahan sore', 1, 'Koridor Gedung C lantai 2', 'Setelah kegiatan perkuliahan di area Kampus Ahmad Yani, pelapor menerima ucapan bernuansa seksual yang tidak diinginkan secara berulang.', 'Rasa aman saat berkegiatan di kampus, konseling awal, penjelasan pilihan layanan.', 1, 'dalam_pendampingan', '2026-11-27 08:16:17', '2026-11-27 08:16:17');
 
 -- --------------------------------------------------------
 
@@ -298,8 +291,6 @@ CREATE TABLE `pendampingan` (
 -- Dumping data untuk tabel `pendampingan`
 --
 
-INSERT INTO `pendampingan` (`id_pendampingan`, `id_penugasan`, `id_laporan`, `id_pendamping`, `bidang_layanan`, `jenis_sesi`, `status_sesi`, `persetujuan_sesi_at`, `mulai_at`, `selesai_at`, `created_at`, `updated_at`) VALUES
-(1, 1, 1, 2, 'psikolog', 'Konseling awal', 'berlangsung', '2026-11-09 10:00:00', '2026-11-09 10:00:00', NULL, '2026-11-27 08:16:17', '2026-11-27 08:16:17');
 
 -- --------------------------------------------------------
 
@@ -325,10 +316,6 @@ CREATE TABLE `pesan_chat_privat` (
 -- Dumping data untuk tabel `pesan_chat_privat`
 --
 
-INSERT INTO `pesan_chat_privat` (`id_pesan`, `id_ruang`, `id_laporan`, `peran_pengirim`, `id_petugas_pengirim`, `nama_tampilan_pengirim`, `isi_pesan`, `lampiran_path`, `status_pesan`, `is_read`, `created_at`) VALUES
-(1, 1, 1, 'admin', 1, 'Siti Rahma (Admin)', 'Terima kasih telah melapor. Laporan PPKS-261106-A7K2 telah terverifikasi dan kami teruskan ke pendamping konseling.', NULL, 'terkirim', 1, '2026-11-27 08:16:17'),
-(2, 2, 1, 'pendamping', 2, 'Dr. Nadia Putri (Konseling)', 'Selamat pagi, saya Nadia, pendamping konseling Anda. Apakah saat ini Anda berada di tempat yang nyaman untuk berbincang?', NULL, 'terkirim', 1, '2026-11-27 08:16:17'),
-(3, 2, 1, 'pelapor', NULL, 'Pelapor ID-A7K2', 'Saya berada di tempat yang cukup tenang. Saya masih khawatir ketika harus kembali beraktivitas di area yang sama.', NULL, 'terkirim', 0, '2026-11-27 08:16:17');
 
 -- --------------------------------------------------------
 
@@ -355,12 +342,6 @@ CREATE TABLE `petugas` (
 -- Dumping data untuk tabel `petugas`
 --
 
-INSERT INTO `petugas` (`id_petugas`, `nama_lengkap`, `jenis_kelamin`, `email`, `username`, `password_hash`, `role`, `unit_kerja`, `no_hp`, `is_active`, `created_at`, `updated_at`) VALUES
-(1, 'Siti Rahma', 'perempuan', 'siti.rahma@uinsa.ac.id', 'siti_rahma', '$2y$10$demoHashAdminPPKS2026', 'admin', 'Sekretariat Satgas PPKS UINSA', '081200000001', 1, '2026-11-27 08:16:17', '2026-11-27 08:16:17'),
-(2, 'Dr. Nadia Putri', 'perempuan', 'nadia.putri@uinsa.ac.id', 'nadia_putri', '$2y$10$demoHashPsikolog2026', 'pendamping', 'Unit Layanan Konseling PPKS', '081200000002', 1, '2026-11-27 08:16:17', '2026-11-27 08:16:17'),
-(3, 'Ahmad Fauzi, S.H.', 'laki_laki', 'ahmad.fauzi@uinsa.ac.id', 'ahmad_fauzi', '$2y$10$demoHashHukum2026', 'pendamping', 'Unit Bantuan Hukum PPKS', '081200000003', 1, '2026-11-27 08:16:17', '2026-11-27 08:16:17'),
-(4, 'Rina Amalia, M.Psi.', 'perempuan', 'rina.amalia@uinsa.ac.id', 'rina_amalia', '$2y$10$demoHashPsikolog2026', 'pendamping', 'Unit Layanan Konseling PPKS', '081200000004', 1, '2026-11-27 08:16:17', '2026-11-27 08:16:17'),
-(5, 'Dewi Lestari, S.H.', 'perempuan', 'dewi.lestari@uinsa.ac.id', 'dewi_lestari', '$2y$10$demoHashHukum2026', 'pendamping', 'Unit Bantuan Hukum PPKS', '081200000005', 1, '2026-11-27 08:16:17', '2026-11-27 08:16:17');
 
 -- --------------------------------------------------------
 
@@ -385,11 +366,6 @@ CREATE TABLE `profil_pendamping` (
 -- Dumping data untuk tabel `profil_pendamping`
 --
 
-INSERT INTO `profil_pendamping` (`id_profil`, `id_petugas`, `bidang`, `gelar_spesialisasi`, `keahlian`, `deskripsi_layanan`, `kuota_maksimal`, `is_tersedia`, `created_at`, `updated_at`) VALUES
-(1, 2, 'psikolog', 'Psikolog Klinis', 'Asesmen awal, pemulihan trauma, rencana rasa aman', 'Pendampingan psikologis dan konseling empatik berbasis persetujuan pelapor.', 15, 1, '2026-11-27 08:16:17', '2026-11-27 08:16:17'),
-(2, 3, 'hukum', 'Advokat & Konsultan Hukum', 'Konsultasi hak korban, prosedur hukum kampus & pidana', 'Penjelasan hak pelapor, pilihan jalur hukum, dan pendampingan prosedur.', 15, 1, '2026-11-27 08:16:17', '2026-11-27 08:16:17'),
-(3, 4, 'psikolog', 'Psikolog Konseling', 'Dukungan emosional dan stabilisasi psikologis', 'Konseling awal dan penyusunan rencana rasa aman di lingkungan kampus.', 15, 1, '2026-11-27 08:16:17', '2026-11-27 08:16:17'),
-(4, 5, 'hukum', 'Pendamping Hukum', 'Advokasi kebijakan kampus dan pendampingan pemeriksaan', 'Bantuan prosedur dan pemahaman hak hukum pelapor.', 15, 1, '2026-11-27 08:16:17', '2026-11-27 08:16:17');
 
 -- --------------------------------------------------------
 
@@ -412,8 +388,6 @@ CREATE TABLE `riwayat_notifikasi` (
 -- Dumping data untuk tabel `riwayat_notifikasi`
 --
 
-INSERT INTO `riwayat_notifikasi` (`id_notifikasi`, `id_laporan`, `pemicu_event`, `kanal`, `tujuan_kontak`, `pesan_notifikasi`, `status_pengiriman`, `created_at`) VALUES
-(1, 1, 'LAPORAN_DITERIMA', 'email', 'pelapor.a7k2@student.uinsa.ac.id', 'Laporan Anda berhasil diterima dengan nomor tiket PPKS-261106-A7K2. Simpan nomor tiket ini untuk memantau perkembangan laporan.', 'Terkirim', '2026-11-27 08:16:17');
 
 -- --------------------------------------------------------
 
@@ -436,11 +410,6 @@ CREATE TABLE `riwayat_status_laporan` (
 -- Dumping data untuk tabel `riwayat_status_laporan`
 --
 
-INSERT INTO `riwayat_status_laporan` (`id_riwayat`, `id_laporan`, `diubah_oleh`, `status_sebelumnya`, `status_baru`, `keterangan`, `catatan_internal`, `created_at`) VALUES
-(1, 1, NULL, NULL, 'baru', 'Laporan diterima melalui Ruang Aman Kampus. ID tiket telah dikirimkan ke email pelapor.', 'Submit otomatis publik', '2026-11-27 08:16:17'),
-(2, 1, 1, 'baru', 'terverifikasi', 'Kronologi dan bukti awal telah diverifikasi oleh Administrator Satgas.', 'Kelengkapan memenuhi syarat', '2026-11-27 08:16:17'),
-(3, 1, 1, 'terverifikasi', 'ditugaskan', 'Laporan dirujuk kepada pendamping konseling Dr. Nadia Putri.', 'Prioritaskan rencana rasa aman', '2026-11-27 08:16:17'),
-(4, 1, 2, 'ditugaskan', 'dalam_pendampingan', 'Sesi konseling awal telah dimulai bersama pendamping psikolog.', 'Sesi dimulai dari ruang pendampingan', '2026-11-27 08:16:17');
 
 -- --------------------------------------------------------
 
@@ -462,9 +431,6 @@ CREATE TABLE `ruang_chat` (
 -- Dumping data untuk tabel `ruang_chat`
 --
 
-INSERT INTO `ruang_chat` (`id_ruang`, `id_laporan`, `id_penugasan`, `jenis_ruang`, `status_ruang`, `created_at`, `updated_at`) VALUES
-(1, 1, NULL, 'admin_pelapor', 'aktif', '2026-11-27 08:16:17', '2026-11-27 08:16:17'),
-(2, 1, 1, 'pendamping_psikolog', 'aktif', '2026-11-27 08:16:17', '2026-11-27 08:16:17');
 
 -- --------------------------------------------------------
 
@@ -487,8 +453,6 @@ CREATE TABLE `terlapor` (
 -- Dumping data untuk tabel `terlapor`
 --
 
-INSERT INTO `terlapor` (`id_terlapor`, `id_laporan`, `kategori_terlapor`, `jenis_kelamin_terlapor`, `identitas_diketahui`, `deskripsi_tambahan`, `created_at`, `updated_at`) VALUES
-(1, 1, 'mahasiswa', 'laki_laki', 'Terlapor berada di lingkungan kampus (nama lengkap belum diketahui)', 'Sering terlihat di sekitar gedung perkuliahan area Kampus Ahmad Yani', '2026-11-27 08:16:17', '2026-11-27 08:16:17');
 
 -- --------------------------------------------------------
 

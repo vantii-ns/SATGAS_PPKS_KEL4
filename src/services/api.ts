@@ -11,7 +11,9 @@
  *   - ApiError.status >= 400 → validasi / server error (pesan dari backend tersedia).
  */
 
-const BASE_URL = "http://localhost:8080/api/v1"
+const BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:8080/api/v1"
+).replace(/\/+$/, "")
 
 // --------------------------------------------------------------------
 // Token store (localStorage) + helper request
@@ -41,8 +43,9 @@ async function request<T>(
   extraHeaders: Record<string, string> = {},
 ): Promise<T> {
   const token = getToken()
+  const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData
   const headers: Record<string, string> = {
-    "Content-Type": "application/json",
+    ...(isFormData ? {} : { "Content-Type": "application/json" }),
     ...(options.headers as Record<string, string> | undefined),
     ...extraHeaders,
   }
@@ -56,16 +59,22 @@ async function request<T>(
       credentials: "include",
     })
   } catch {
-    throw new ApiError("Backend tidak terjangkau. Pastikan server berjalan di localhost:8080.", 0)
+    throw new ApiError("Backend tidak terjangkau. Periksa koneksi dan konfigurasi API.", 0)
   }
 
   const body = (await res.json().catch(() => null)) as
-    | (T & { status?: string; message?: string })
+    | (T & {
+        status?: string
+        message?: string
+        messages?: { error?: string }
+      })
     | null
 
   if (!res.ok) {
     throw new ApiError(
-      body?.message || `Request gagal (HTTP ${res.status}).`,
+      body?.message ||
+        body?.messages?.error ||
+        `Request gagal (HTTP ${res.status}).`,
       res.status,
     )
   }
@@ -94,11 +103,28 @@ export interface LokasiKampus {
   keterangan_zona?: string
 }
 
+export interface ArtikelPanduan {
+  id_artikel: number
+  slug: string
+  judul: string
+  kategori_topik: string
+  ringkasan: string
+  created_at: string
+}
+
+export interface FaqBantuan {
+  id_faq: number
+  pertanyaan: string
+  jawaban: string
+  urutan: number
+  is_active: number
+}
+
 export interface FormOptionsData {
   jenis_kejadian: JenisKejadian[]
   lokasi_kampus: LokasiKampus[]
-  artikel_panduan: unknown[]
-  faq_bantuan: { id_faq: number; pertanyaan: string; jawaban: string }[]
+  artikel_panduan: ArtikelPanduan[]
+  faq_bantuan: FaqBantuan[]
 }
 
 export async function getFormOptions(): Promise<FormOptionsData> {
@@ -141,15 +167,21 @@ export interface KirimLaporanResult {
   kode_verifikasi_akses: string
   /** Hanya tersedia saat backend mengembalikannya */
   message?: string
+  notifikasi_admin?: "terkirim" | "menunggu_konfigurasi" | "tidak_ada_admin" | "gagal" | "sebagian_gagal" | "gagal_mencatat_status"
+  catatan?: string
 }
 
-/** Kirim laporan baru. Melempar ApiError jika gagal — tidak ada fallback simulasi. */
+/** Kirim laporan baru. Melempar ApiError jika penyimpanan server gagal. */
 export async function kirimLaporan(
   payload: LaporanPayload,
+  files: File[] = [],
 ): Promise<KirimLaporanResult> {
+  const body = new FormData()
+  body.append("payload", JSON.stringify(payload))
+  files.forEach((file) => body.append("lampiran[]", file, file.name))
   return request<KirimLaporanResult>("/laporan", {
     method: "POST",
-    body: JSON.stringify(payload),
+    body,
   })
 }
 
@@ -303,9 +335,11 @@ export interface LaporanItem {
   peran_pelapor: string
   jenis_kelamin: string
   id_jenis_kejadian: number
+  nama_jenis: string
   tanggal_kejadian: string
   status_laporan: string
   created_at: string
+  rujukan_aktif?: RujukanAktif[]
 }
 
 export async function getLaporan(
@@ -323,6 +357,7 @@ export interface LaporanDetail extends LaporanItem {
   nama_pelapor_plain?: string
   kronologi?: string
   kebutuhan_pelapor?: string
+  lampiran: LampiranItem[]
   terlapor: {
     id_terlapor: number
     kategori_terlapor: string
@@ -333,11 +368,41 @@ export interface LaporanDetail extends LaporanItem {
   riwayat_status: RiwayatStatusItem[]
 }
 
+export interface LampiranItem {
+  id_lampiran: number
+  nama_file_asli: string
+  tipe_mime: string
+  ukuran_bytes: number
+  uploaded_at: string
+}
+
 export async function getLaporanDetail(
   id: number,
 ): Promise<LaporanDetail> {
   const res = await request<{ data: LaporanDetail }>(`/laporan/${id}`)
   return res.data
+}
+
+export async function downloadLampiran(id: number): Promise<Blob> {
+  const headers: Record<string, string> = {}
+  const token = getToken()
+  if (token) headers.Authorization = `Bearer ${token}`
+
+  let response: Response
+  try {
+    response = await fetch(`${BASE_URL}/laporan/lampiran/${id}`, {
+      headers,
+      credentials: "include",
+    })
+  } catch {
+    throw new ApiError("Backend tidak terjangkau. Pastikan server berjalan di localhost:8080.", 0)
+  }
+
+  if (!response.ok) {
+    const body = (await response.json().catch(() => null)) as { message?: string } | null
+    throw new ApiError(body?.message || `Unduhan gagal (HTTP ${response.status}).`, response.status)
+  }
+  return response.blob()
 }
 
 export async function updateStatusLaporan(
@@ -513,6 +578,7 @@ export interface KasusSayaItem {
   bidang_rujukan: "psikolog" | "hukum"
   status_penugasan: string   // ditugaskan | aktif | selesai
   tanggal_penugasan: string
+  laporan_dibuat: string
   nomor_tiket: string
   status_laporan: string
   tanggal_kejadian: string

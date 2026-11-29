@@ -86,6 +86,9 @@ class PenggunaController extends ResourceController
                 return $this->failValidationErrors("Field '{$f}' wajib diisi.");
             }
         }
+        if (! is_string($input['password']) || mb_strlen($input['password']) < 12) {
+            return $this->failValidationErrors('Password minimal 12 karakter.');
+        }
 
         if (! in_array($input['role'], ['admin', 'pendamping'], true)) {
             return $this->failValidationErrors('role harus "admin" atau "pendamping".');
@@ -117,7 +120,7 @@ class PenggunaController extends ResourceController
             'jenis_kelamin' => $input['jenis_kelamin'],
             'email'         => $input['email'],
             'username'      => $input['username'],
-            'password_hash' => password_hash($input['password'], PASSWORD_BCRYPT),
+            'password_hash' => password_hash($input['password'], PASSWORD_DEFAULT),
             'role'          => $input['role'],
             'unit_kerja'    => $input['unit_kerja'] ?? 'Satgas PPKS UINSA',
             'no_hp'         => $input['no_hp'] ?? null,
@@ -175,6 +178,11 @@ class PenggunaController extends ResourceController
             parse_str($input, $input);
         }
 
+        if (array_key_exists('password', $input) && $input['password'] !== ''
+            && (! is_string($input['password']) || mb_strlen($input['password']) < 12)) {
+            return $this->failValidationErrors('Password minimal 12 karakter.');
+        }
+
         $petugasModel = new PetugasModel();
         $existing = $petugasModel->find((int) $id);
 
@@ -192,7 +200,7 @@ class PenggunaController extends ResourceController
         ], fn($v) => $v !== null);
 
         if (! empty($input['password'])) {
-            $updateData['password_hash'] = password_hash($input['password'], PASSWORD_BCRYPT);
+            $updateData['password_hash'] = password_hash($input['password'], PASSWORD_DEFAULT);
         }
 
         if (! empty($updateData)) {

@@ -358,7 +358,7 @@
 .hero-copy{max-width:560px}
 }
 
-/* Extended public and role-based prototype */
+/* Extended public and role-based experience */
 .btn:disabled{opacity:.48;cursor:not-allowed;transform:none}
 .btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(23,104,79,.22);outline-offset:2px}
 .public-app{min-height:100vh;background:var(--bg);color:var(--heading)}
@@ -381,7 +381,7 @@
 .public-hero .hero-copy{max-width:640px;z-index:2}
 .public-hero h1{font:700 38px/1.18 Manrope;letter-spacing:-.04em;margin:16px 0}
 .public-hero .hero-copy>p{font-size:15px;line-height:1.65;color:#d5e5de;max-width:600px}
-.prototype-note{display:flex;align-items:center;gap:7px;color:#c1d9cf;font-size:12px}
+.submission-note{display:flex;align-items:center;gap:7px;color:#c1d9cf;font-size:12px}
 .hero-symbol{position:absolute;right:65px;z-index:2;width:280px;height:280px;border:1px solid rgba(255,255,255,.14);border-radius:50%;display:grid;place-items:center}
 .hero-symbol:before{content:"";position:absolute;inset:32px;border-radius:50%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}
 .hero-symbol>div{position:relative;color:#fff}
@@ -412,14 +412,12 @@
 .tracker-grid{display:grid;grid-template-columns:380px 1fr;gap:20px;align-items:start}
 .track-form,.track-result,.guide-card,.faq-list,.chat-shell{background:#fff;border:1px solid var(--border);border-radius:15px;box-shadow:var(--shadow)}
 .track-form{padding:27px;display:flex;flex-direction:column;gap:17px}
-.demo-tag,.data-label{width:max-content;background:#f8efd9;color:#8e6927;border-radius:20px;padding:6px 10px;font-size:10px;font-weight:800;letter-spacing:.08em}
+.auth-tag,.data-label{width:max-content;background:#f8efd9;color:#8e6927;border-radius:20px;padding:6px 10px;font-size:10px;font-weight:800;letter-spacing:.08em}
 .track-form label,.login-card label,.notes-form label,.detail-actions label{font-size:11px;font-weight:800;letter-spacing:.08em;color:#61746c}
 .track-form input,.login-card input,.notes-form input,.notes-form select,.notes-form textarea,.detail-actions select{display:block;width:100%;height:44px;border:1px solid var(--border);border-radius:8px;margin-top:7px;padding:0 12px;outline:0;color:var(--heading)}
 .form-alert{border-radius:8px;padding:11px 12px;display:flex;align-items:center;gap:8px;font-size:12px}
 .form-alert.error{background:#fff1f0;color:#9d4945;border:1px solid #efd0cd}
 .form-alert.success{background:var(--green-soft);color:var(--green);border:1px solid #cfe5da}
-.demo-hint{font-size:11px;color:var(--text);text-align:center}
-.demo-hint button{border:0;background:none;color:var(--green);font-weight:700;text-decoration:underline}
 .track-result{min-height:390px;padding:25px}
 .empty-state{text-align:center;padding:55px 20px;color:var(--text)}
 .empty-state>span{width:60px;height:60px;border-radius:50%;background:var(--green-soft);color:var(--green);display:grid;place-items:center;margin:0 auto 12px}
@@ -474,12 +472,6 @@
 .login-card label>div input{border:0;margin:0}
 .login-card label>div button{border:0;background:none;color:var(--green);font-size:10px;padding-right:10px}
 .login-card>.btn{width:100%;margin-top:4px}
-.demo-accounts{border-top:1px solid var(--border);margin-top:23px;padding-top:18px}
-.demo-accounts>span{font-size:9px;letter-spacing:.1em;color:var(--text);font-weight:800}
-.demo-accounts button{width:100%;border:1px solid var(--border);background:#fff;border-radius:9px;padding:12px;margin-top:8px;display:flex;justify-content:space-between;text-align:left}
-.demo-accounts button:hover{border-color:#a9cbbb;background:var(--green-pale)}
-.demo-accounts b,.demo-accounts small{font-size:11px}
-.demo-accounts small{color:var(--green)}
 
 .internal-shell{min-height:100vh;display:flex;background:var(--bg);min-width:1040px}
 .internal-sidebar{position:fixed;inset:0 auto 0 0;width:260px;background:#fff;border-right:1px solid var(--border);padding:20px 17px;display:flex;flex-direction:column}
@@ -553,6 +545,8 @@
 .report-detail dd{font-size:11px;margin:4px 0 0}
 .story-copy{font-size:12px;line-height:1.65;color:#53665e}
 .attachment-row,.contact-restricted{background:#f7f9f7;border-radius:8px;padding:10px;display:flex;gap:8px;align-items:center;font-size:10px}
+.attachment-row{justify-content:space-between;margin-bottom:7px;overflow-wrap:anywhere}
+.attachment-row .btn{flex:none}
 .detail-actions{display:flex;flex-direction:column;gap:12px}
 .detail-actions .internal-card{padding:16px}
 .detail-actions .btn{width:100%;margin-top:8px}

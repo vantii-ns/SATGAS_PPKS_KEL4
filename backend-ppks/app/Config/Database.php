@@ -199,6 +199,18 @@ class Database extends Config
         // we don't overwrite live data on accident.
         if (ENVIRONMENT === 'testing') {
             $this->defaultGroup = 'tests';
+        } elseif (ENVIRONMENT === 'production') {
+            $this->default['DBDebug'] = false;
+            if (
+                $this->default['username'] === 'root'
+                || trim((string) $this->default['username']) === ''
+                || trim((string) $this->default['password']) === ''
+                || trim((string) $this->default['database']) === ''
+            ) {
+                throw new \RuntimeException(
+                    'Production database configuration requires a dedicated user, database, and password.'
+                );
+            }
         }
     }
 }

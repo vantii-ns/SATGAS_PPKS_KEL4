@@ -14,40 +14,28 @@
 if (! function_exists('enkripsi_field')) {
     function enkripsi_field(string $plain): string
     {
-        $key    = _enkripsi_key();
-        $iv     = random_bytes(16);
-        $cipher = openssl_encrypt($plain, 'AES-256-CBC', $key, OPENSSL_RAW_DATA, $iv);
-
-        if ($cipher === false) {
-            throw new \RuntimeException('Enkripsi field gagal.');
-        }
-
-        // Simpan IV (16 byte) + cipher bersama agar bisa didekripsi
-        return $iv . $cipher;
+        return \App\Libraries\ReportFieldEncryption::encrypt(
+            $plain,
+            \App\Libraries\ReportFieldEncryption::currentKey()
+        );
     }
 }
 
 if (! function_exists('dekripsi_field')) {
     function dekripsi_field(string $binary): string
     {
-        if (strlen($binary) <= 16) {
+        if ($binary === '') {
             return '';
         }
 
-        $key    = _enkripsi_key();
-        $iv     = substr($binary, 0, 16);
-        $cipher = substr($binary, 16);
-        $plain  = openssl_decrypt($cipher, 'AES-256-CBC', $key, OPENSSL_RAW_DATA, $iv);
+        $plain = \App\Libraries\ReportFieldEncryption::decrypt(
+            $binary,
+            \App\Libraries\ReportFieldEncryption::currentKey()
+        );
+        if ($plain === false) {
+            throw new \RuntimeException('Data laporan tidak dapat dibuka; periksa encryption.key.');
+        }
 
-        return $plain !== false ? $plain : '';
-    }
-}
-
-if (! function_exists('_enkripsi_key')) {
-    function _enkripsi_key(): string
-    {
-        $raw = env('encryption.key', 'ppks-uinsa-secret-key-2026-!!!!!!');
-        // Pastikan panjang key tepat 32 byte untuk AES-256
-        return substr(str_pad($raw, 32, "\0"), 0, 32);
+        return $plain;
     }
 }

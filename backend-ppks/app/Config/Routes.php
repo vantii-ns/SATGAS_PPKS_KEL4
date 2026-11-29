@@ -40,6 +40,8 @@ $routes->group('api/v1', ['namespace' => 'App\Controllers\Api'], static function
     // ---- Laporan: daftar & detail (admin + pendamping) ----
     $routes->get('laporan', 'V1\LaporanController::index',
         ['filter' => 'auth']);
+    $routes->get('laporan/lampiran/(:num)', 'V1\LaporanController::unduhLampiran/$1',
+        ['filter' => 'auth']);
     $routes->get('laporan/(:num)', 'V1\LaporanController::show/$1',
         ['filter' => 'auth']);
 

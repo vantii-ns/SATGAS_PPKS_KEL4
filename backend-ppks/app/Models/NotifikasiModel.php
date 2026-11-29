@@ -38,7 +38,7 @@ class NotifikasiModel extends Model
         'pesan_notifikasi'=> 'required',
     ];
 
-    // Catat notifikasi — saat ini hanya logging, pengiriman nyata butuh SMTP/WA gateway
+    // Catat notifikasi sebelum pengiriman agar statusnya dapat dilacak.
     public function catat(
         int $idLaporan,
         string $event,
@@ -46,8 +46,8 @@ class NotifikasiModel extends Model
         string $tujuan,
         string $pesan,
         string $status = 'Menunggu'
-    ): void {
-        $this->insert([
+    ): int|false {
+        if (! $this->insert([
             'id_laporan'       => $idLaporan,
             'pemicu_event'     => $event,
             'kanal'            => $kanal,
@@ -55,11 +55,27 @@ class NotifikasiModel extends Model
             'pesan_notifikasi' => $pesan,
             'status_pengiriman'=> $status,
             'created_at'       => date('Y-m-d H:i:s'),
-        ]);
+        ])) {
+            return false;
+        }
+
+        $id = $this->insertID();
+        return $id ?: false;
     }
 
     public function getByLaporan(int $idLaporan): array
     {
         return $this->where('id_laporan', $idLaporan)->orderBy('created_at', 'DESC')->findAll();
+    }
+
+    public function updateStatus(int $idNotifikasi, string $status): bool
+    {
+        if (! in_array($status, ['Menunggu', 'Terkirim', 'Gagal'], true)) {
+            return false;
+        }
+
+        return $this->builder()
+            ->where($this->primaryKey, $idNotifikasi)
+            ->update(['status_pengiriman' => $status]);
     }
 }

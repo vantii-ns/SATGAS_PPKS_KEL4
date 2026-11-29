@@ -3,6 +3,8 @@
 namespace App\Controllers\Api\V1;
 
 use CodeIgniter\RESTful\ResourceController;
+use CodeIgniter\HTTP\Files\UploadedFile;
+use App\Libraries\AdminEmailNotifier;
 use App\Models\LaporanModel;
 use App\Models\TerlaporModel;
 use App\Models\RiwayatStatusModel;
@@ -10,6 +12,7 @@ use App\Models\NotifikasiModel;
 use App\Models\AuditAktivitasModel;
 use App\Models\RuangChatModel;
 use App\Models\DistribusiModel;
+use App\Models\LampiranBuktiModel;
 use Config\Services;
 
 /**
@@ -19,6 +22,7 @@ use Config\Services;
  * GET    /api/v1/laporan/lacak/{nomor_tiket}  – lacak laporan (publik, verifikasi no HP)
  * GET    /api/v1/laporan                      – daftar semua laporan (admin)
  * GET    /api/v1/laporan/{id}                 – detail laporan (admin/pendamping)
+ * GET    /api/v1/laporan/lampiran/{id}         – unduh lampiran (admin/pendamping yang ditugaskan)
  * PATCH  /api/v1/laporan/{id}/status          – perbarui status (admin, keterangan wajib)
  */
 class LaporanController extends ResourceController
@@ -32,7 +36,33 @@ class LaporanController extends ResourceController
     {
         helper('enkripsi');
 
-        $input = $this->request->getJSON(true) ?? $this->request->getPost();
+        $uploadedFiles = [];
+        if (str_starts_with(strtolower($this->request->getHeaderLine('Content-Type')), 'multipart/form-data')) {
+            $payload = $this->request->getPost('payload');
+            if (! is_string($payload)) {
+                return $this->failValidationErrors('Data laporan tidak ditemukan.');
+            }
+
+            try {
+                $input = json_decode($payload, true, 512, JSON_THROW_ON_ERROR);
+            } catch (\JsonException $exception) {
+                return $this->failValidationErrors('Format JSON laporan tidak valid.');
+            }
+            if (! is_array($input)) {
+                return $this->failValidationErrors('Format JSON laporan tidak valid.');
+            }
+
+            $uploadedFiles = $this->request->getFileMultiple('lampiran') ?? [];
+        } else {
+            try {
+                $input = $this->request->getJSON(true);
+            } catch (\CodeIgniter\HTTP\Exceptions\HTTPException $exception) {
+                return $this->failValidationErrors('Format JSON laporan tidak valid.');
+            }
+        }
+        if (! is_array($input)) {
+            $input = $this->request->getPost();
+        }
         if (! is_array($input)) {
             $input = [];
         }
@@ -49,18 +79,43 @@ class LaporanController extends ResourceController
                 return $this->failValidationErrors("Field '{$f}' wajib diisi.");
             }
         }
+        if (! is_string($input['kronologi']) || mb_strlen(trim($input['kronologi'])) < 10) {
+            return $this->failValidationErrors('Kronologi minimal 10 karakter.');
+        }
         if (! in_array($input['persetujuan_privasi'], [true, 1, '1'], true)) {
             return $this->failValidationErrors('Persetujuan privasi wajib diberikan.');
         }
 
+        $allowedMimeTypes = [
+            'image/jpeg'      => 'jpg',
+            'image/png'       => 'png',
+            'application/pdf' => 'pdf',
+            'audio/mpeg'      => 'mp3',
+            'video/mp4'       => 'mp4',
+        ];
+        if (count($uploadedFiles) > 3) {
+            return $this->failValidationErrors('Maksimal 3 lampiran dapat dikirim.');
+        }
+        foreach ($uploadedFiles as $file) {
+            if (! $file instanceof UploadedFile || ! $file->isValid()) {
+                return $this->failValidationErrors('Salah satu lampiran gagal diunggah.');
+            }
+            if ($file->getSize() > 10 * 1024 * 1024) {
+                return $this->failValidationErrors('Ukuran setiap lampiran maksimal 10 MB.');
+            }
+            if (! array_key_exists($file->getMimeType(), $allowedMimeTypes)) {
+                return $this->failValidationErrors('Format lampiran harus JPG, PNG, PDF, MP3, atau MP4.');
+            }
+        }
+
         // Validasi nilai enum
-        if ($input['metode_pelaporan'] !== 'anonim_terlindungi') {
+        if (($input['metode_pelaporan'] ?? null) !== 'anonim_terlindungi') {
             return $this->failValidationErrors('metode_pelaporan hanya boleh "anonim_terlindungi".');
         }
-        if (! in_array($input['peran_pelapor'], ['korban', 'saksi'], true)) {
+        if (! in_array($input['peran_pelapor'] ?? null, ['korban', 'saksi'], true)) {
             return $this->failValidationErrors('peran_pelapor hanya boleh "korban" atau "saksi".');
         }
-        if (! in_array($input['jenis_kelamin'], ['perempuan', 'laki_laki', 'tidak_menyebutkan'], true)) {
+        if (! in_array($input['jenis_kelamin'] ?? null, ['perempuan', 'laki_laki', 'tidak_menyebutkan'], true)) {
             return $this->failValidationErrors('jenis_kelamin tidak valid.');
         }
 
@@ -85,19 +140,23 @@ class LaporanController extends ResourceController
             return $this->failValidationErrors('Minimal 1 data terlapor wajib diisi.');
         }
         foreach ($listTerlapor as $i => $t) {
-            if (empty($t['kategori_terlapor'])) {
+            if (! is_array($t)) {
+                return $this->failValidationErrors("terlapor[{$i}] harus berupa objek.");
+            }
+            if (empty($t['kategori_terlapor'] ?? null)) {
                 return $this->failValidationErrors("terlapor[{$i}].kategori_terlapor wajib diisi.");
             }
-            if (empty($t['jenis_kelamin_terlapor'])) {
+            if (empty($t['jenis_kelamin_terlapor'] ?? null)) {
                 return $this->failValidationErrors("terlapor[{$i}].jenis_kelamin_terlapor wajib diisi.");
             }
-            if (empty($t['identitas_diketahui'])) {
+            if (empty($t['identitas_diketahui'] ?? null)) {
                 return $this->failValidationErrors("terlapor[{$i}].identitas_diketahui wajib diisi.");
             }
         }
 
         $db = \Config\Database::connect();
         $db->transStart();
+        $storedPaths = [];
 
         $laporanModel = new LaporanModel();
         $nomorTiket   = $laporanModel->generateNomorTiket();
@@ -130,31 +189,40 @@ class LaporanController extends ResourceController
 
         // Simpan data terlapor
         $terlaporModel = new TerlaporModel();
-        $terlaporModel->simpanBatch((int) $idLaporan, $listTerlapor);
+        if (! $terlaporModel->simpanBatch((int) $idLaporan, $listTerlapor)) {
+            $db->transRollback();
+            return $this->failServerError('Gagal menyimpan data terlapor.');
+        }
 
         // Buat ruang chat admin-pelapor otomatis
         $ruangModel = new RuangChatModel();
-        $ruangModel->insert([
+        if (! $ruangModel->insert([
             'id_laporan'  => $idLaporan,
             'id_penugasan'=> null,
             'jenis_ruang' => 'admin_pelapor',
             'status_ruang'=> 'aktif',
-        ]);
+        ])) {
+            $db->transRollback();
+            return $this->failServerError('Gagal membuat ruang komunikasi laporan.');
+        }
 
         // Catat riwayat status awal
         $riwayatModel = new RiwayatStatusModel();
-        $riwayatModel->catat(
+        if (! $riwayatModel->catat(
             (int) $idLaporan,
             null,
             null,
             'baru',
-            'Laporan diterima melalui Ruang Aman Kampus. ID tiket telah dikirimkan ke email pelapor.',
+            'Laporan diterima melalui Ruang Aman Kampus. Nomor tiket dibuat untuk pelacakan.',
             'Submit otomatis publik'
-        );
+        )) {
+            $db->transRollback();
+            return $this->failServerError('Gagal mencatat status awal laporan.');
+        }
 
         // Log notifikasi pengiriman ID tiket ke email
         $notifModel = new NotifikasiModel();
-        $notifModel->catat(
+        if (! $notifModel->catat(
             (int) $idLaporan,
             'LAPORAN_DITERIMA',
             'email',
@@ -162,20 +230,139 @@ class LaporanController extends ResourceController
             "Laporan Anda berhasil diterima dengan nomor tiket {$nomorTiket}. "
             . 'Simpan nomor tiket ini untuk memantau perkembangan laporan Anda.',
             'Menunggu' // pengiriman email nyata butuh SMTP
-        );
+        )) {
+            $db->transRollback();
+            return $this->failServerError('Gagal mencatat notifikasi laporan.');
+        }
+
+        $adminRows = $db->table('petugas')
+            ->select('id_petugas, email')
+            ->where('role', 'admin')
+            ->where('is_active', 1)
+            ->get()
+            ->getResultArray();
+        $adminNotifications = [];
+        foreach ($adminRows as $admin) {
+            $notificationId = $notifModel->catat(
+                (int) $idLaporan,
+                'LAPORAN_DITERIMA',
+                'email',
+                $admin['email'],
+                "Laporan baru diterima. Nomor tiket: {$nomorTiket}.",
+                'Menunggu'
+            );
+            if (! $notificationId) {
+                $db->transRollback();
+                return $this->failServerError('Gagal mencatat notifikasi admin.');
+            }
+            $adminNotifications[$notificationId] = $admin['email'];
+        }
+
+        if ($uploadedFiles !== []) {
+            $uploadDirectory = WRITEPATH . 'uploads' . DIRECTORY_SEPARATOR . 'lampiran';
+            if (! is_dir($uploadDirectory) && ! mkdir($uploadDirectory, 0700, true) && ! is_dir($uploadDirectory)) {
+                $db->transRollback();
+                return $this->failServerError('Direktori penyimpanan lampiran tidak dapat dibuat.');
+            }
+
+            $lampiranModel = new LampiranBuktiModel();
+            foreach ($uploadedFiles as $file) {
+                $mimeType = $file->getMimeType();
+                $fileSize = $file->getSize();
+                $storedName = bin2hex(random_bytes(16)) . '.' . $allowedMimeTypes[$mimeType];
+                try {
+                    $file->move($uploadDirectory, $storedName);
+                } catch (\CodeIgniter\HTTP\Exceptions\HTTPException $exception) {
+                    $db->transRollback();
+                    $this->cleanupStoredAttachments($storedPaths);
+                    return $this->failServerError('Gagal menyimpan lampiran laporan.');
+                }
+
+                $storedPath = $uploadDirectory . DIRECTORY_SEPARATOR . $storedName;
+                $storedPaths[] = $storedPath;
+                $originalName = basename(str_replace('\\', '/', $file->getClientName()));
+                $originalName = preg_replace('/[\x00-\x1F\x7F]/', '', $originalName) ?? '';
+                $originalName = mb_substr($originalName, 0, 255);
+                if ($originalName === '') {
+                    $originalName = 'lampiran';
+                }
+                if (! $lampiranModel->insert([
+                    'id_laporan'    => (int) $idLaporan,
+                    'nama_file_asli'=> $originalName,
+                    'file_path'     => $storedPath,
+                    'tipe_mime'     => $mimeType,
+                    'ukuran_bytes'  => $fileSize,
+                    'status_unggah' => 'terunggah',
+                ])) {
+                    $db->transRollback();
+                    $this->cleanupStoredAttachments($storedPaths);
+                    return $this->failServerError('Gagal mencatat lampiran laporan.');
+                }
+            }
+        }
 
         $db->transComplete();
 
         if (! $db->transStatus()) {
+            $this->cleanupStoredAttachments($storedPaths);
             return $this->failServerError('Transaksi database gagal.');
         }
+
+        $adminEmailStatus = 'tidak_ada_admin';
+        if ($adminNotifications !== []) {
+            $emailNotifier = new AdminEmailNotifier();
+            if (! $emailNotifier->isConfigured()) {
+                $adminEmailStatus = 'menunggu_konfigurasi';
+            } else {
+                $sentCount = 0;
+                $failedStatusCount = 0;
+                foreach ($adminNotifications as $notificationId => $emailAddress) {
+                    $sent = $emailNotifier->send(
+                        $emailAddress,
+                        "Laporan PPKS baru: {$nomorTiket}",
+                        "Laporan baru telah tersimpan dan siap ditinjau di dashboard admin.\n"
+                        . "Nomor tiket: {$nomorTiket}\n"
+                        . 'Silakan masuk ke dashboard petugas untuk melihat detail.'
+                    );
+                    $deliveryStatus = $sent ? 'Terkirim' : 'Gagal';
+                    if ($sent) {
+                        $sentCount++;
+                    }
+                    if (! $notifModel->updateStatus($notificationId, $deliveryStatus)) {
+                        $failedStatusCount++;
+                        log_message('error', 'Gagal memperbarui status notifikasi admin {id}.', [
+                            'id' => $notificationId,
+                        ]);
+                    }
+                }
+
+                if ($failedStatusCount > 0) {
+                    $adminEmailStatus = 'gagal_mencatat_status';
+                } elseif ($sentCount === count($adminNotifications)) {
+                    $adminEmailStatus = 'terkirim';
+                } elseif ($sentCount === 0) {
+                    $adminEmailStatus = 'gagal';
+                } else {
+                    $adminEmailStatus = 'sebagian_gagal';
+                }
+            }
+        }
+
+        $adminEmailNote = match ($adminEmailStatus) {
+            'terkirim' => 'Pemberitahuan email admin telah dikirim. Email otomatis kepada pelapor belum aktif.',
+            'menunggu_konfigurasi' => 'Laporan tersimpan untuk admin, tetapi SMTP belum dikonfigurasi sehingga email admin belum dikirim.',
+            'tidak_ada_admin' => 'Laporan tersimpan, tetapi belum ada akun admin aktif untuk menerima email.',
+            'gagal', 'sebagian_gagal', 'gagal_mencatat_status' => 'Laporan tersimpan untuk admin, tetapi pengiriman email bermasalah. Periksa konfigurasi dan log backend.',
+            default => 'Laporan berhasil disimpan. Simpan nomor tiket untuk pelacakan.',
+        };
 
         return $this->respondCreated([
             'status'       => 'success',
             'message'      => 'Laporan berhasil dikirim. Simpan nomor tiket untuk pelacakan.',
             'nomor_tiket'  => $nomorTiket,
             'kode_verifikasi_akses' => $kodeVerif,
-            'catatan'      => 'ID tiket telah dicatat untuk pengiriman ke email Anda.',
+            'notifikasi_admin' => $adminEmailStatus,
+            'catatan'      => $adminEmailNote,
         ]);
     }
 
@@ -259,8 +446,13 @@ class LaporanController extends ResourceController
         // Filter opsional
         $status = $this->request->getGet('status');
         $builder = $laporanModel->select(
-            'id_laporan, nomor_tiket, peran_pelapor, jenis_kelamin, '
-            . 'id_jenis_kejadian, tanggal_kejadian, status_laporan, created_at'
+            'laporan.id_laporan, laporan.nomor_tiket, laporan.peran_pelapor, laporan.jenis_kelamin, '
+            . 'laporan.id_jenis_kejadian, master_jenis_kejadian.nama_jenis, '
+            . 'laporan.tanggal_kejadian, laporan.status_laporan, laporan.created_at'
+        )->join(
+            'master_jenis_kejadian',
+            'master_jenis_kejadian.id_jenis_kejadian = laporan.id_jenis_kejadian',
+            'left'
         );
 
         if ($status) {
@@ -268,6 +460,24 @@ class LaporanController extends ResourceController
         }
 
         $laporan = $builder->orderBy('created_at', 'DESC')->findAll();
+        $rujukanRows = \Config\Database::connect()
+            ->table('distribusi_rujukan')
+            ->select('id_laporan, bidang_rujukan, status_penugasan, tanggal_penugasan')
+            ->whereIn('status_penugasan', ['ditugaskan', 'aktif'])
+            ->get()
+            ->getResultArray();
+        $rujukanByLaporan = [];
+        foreach ($rujukanRows as $rujukan) {
+            $rujukanByLaporan[$rujukan['id_laporan']][] = [
+                'bidang_rujukan' => $rujukan['bidang_rujukan'],
+                'status_penugasan' => $rujukan['status_penugasan'],
+                'tanggal_penugasan' => $rujukan['tanggal_penugasan'],
+            ];
+        }
+        foreach ($laporan as &$item) {
+            $item['rujukan_aktif'] = $rujukanByLaporan[$item['id_laporan']] ?? [];
+        }
+        unset($item);
 
         return $this->respond([
             'status' => 'success',
@@ -307,11 +517,58 @@ class LaporanController extends ResourceController
 
         $laporan['terlapor']       = $terlaporModel->getByLaporan((int) $id);
         $laporan['riwayat_status'] = $riwayatModel->getByLaporan((int) $id);
+        $laporan['lampiran']       = (new LampiranBuktiModel())->select(
+            'id_lampiran, nama_file_asli, tipe_mime, ukuran_bytes, uploaded_at'
+        )->where('id_laporan', (int) $id)->findAll();
 
         return $this->respond([
             'status' => 'success',
             'data'   => $laporan,
         ]);
+    }
+
+    public function unduhLampiran($id = null)
+    {
+        $attachment = (new LampiranBuktiModel())->find((int) $id);
+        if (! $attachment || $attachment['status_unggah'] !== 'terunggah') {
+            return $this->failNotFound('Lampiran tidak ditemukan.');
+        }
+
+        $session = Services::session();
+        $petugas = $session->get('ppks_petugas');
+        if (($petugas['role'] ?? null) !== 'admin') {
+            $isAssigned = \Config\Database::connect()
+                ->table('distribusi_rujukan')
+                ->where('id_laporan', $attachment['id_laporan'])
+                ->where('id_petugas_tujuan', $petugas['id_petugas'] ?? 0)
+                ->whereIn('status_penugasan', ['ditugaskan', 'aktif', 'selesai'])
+                ->countAllResults() > 0;
+            if (! $isAssigned) {
+                return $this->failForbidden('Anda tidak memiliki akses ke lampiran laporan ini.');
+            }
+        }
+
+        $path = $attachment['file_path'];
+        if (! is_file($path) || ! is_readable($path)) {
+            return $this->failNotFound('File lampiran tidak tersedia.');
+        }
+
+        return $this->response
+            ->download($path, null)
+            ->setFileName($attachment['nama_file_asli'])
+            ->setHeader('Content-Type', $attachment['tipe_mime'])
+            ->setHeader('X-Content-Type-Options', 'nosniff');
+    }
+
+    private function cleanupStoredAttachments(array $paths): void
+    {
+        foreach ($paths as $path) {
+            if (is_file($path) && ! unlink($path)) {
+                log_message('error', 'Gagal membersihkan file lampiran {file}.', [
+                    'file' => basename($path),
+                ]);
+            }
+        }
     }
 
     // ----------------------------------------------------------------
