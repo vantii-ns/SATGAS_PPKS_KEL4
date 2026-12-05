@@ -19,3 +19,6 @@ logs/
 # beside it.
 /.plugins/
 /.opencode-skills/
+# Keep example env files
+!.env.example
+laporan-diff.txt

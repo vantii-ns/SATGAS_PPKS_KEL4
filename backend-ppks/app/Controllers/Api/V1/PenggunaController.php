@@ -14,12 +14,12 @@ use Config\Services;
  * CRUD petugas & profil_pendamping.
  * Semua endpoint admin-only.
  *
- * GET    /api/v1/pengguna                      – daftar semua petugas
- * GET    /api/v1/pengguna/{id}                 – detail petugas + profil_pendamping
- * POST   /api/v1/pengguna                      – buat petugas baru
- * PUT    /api/v1/pengguna/{id}                 – update petugas
- * DELETE /api/v1/pengguna/{id}                 – nonaktifkan petugas (soft)
- * GET    /api/v1/pengguna/pendamping/{bidang}  – daftar pendamping per bidang
+ * GET    /api/v1/pengguna                      â€“ daftar semua petugas
+ * GET    /api/v1/pengguna/{id}                 â€“ detail petugas + profil_pendamping
+ * POST   /api/v1/pengguna                      â€“ buat petugas baru
+ * PUT    /api/v1/pengguna/{id}                 â€“ update petugas
+ * DELETE /api/v1/pengguna/{id}                 â€“ nonaktifkan petugas (soft)
+ * GET    /api/v1/pengguna/pendamping/{bidang}  â€“ daftar pendamping per bidang
  */
 class PenggunaController extends ResourceController
 {
@@ -34,7 +34,7 @@ class PenggunaController extends ResourceController
         $db = \Config\Database::connect();
 
         $data = $db->table('petugas p')
-            ->select('p.id_petugas, p.nama_lengkap, p.jenis_kelamin, p.email, p.username,
+            ->select('p.id_petugas, p.nama_lengkap, p.email, p.username,
                       p.role, p.unit_kerja, p.is_active, p.created_at,
                       pp.bidang, pp.gelar_spesialisasi, pp.is_tersedia')
             ->join('profil_pendamping pp', 'pp.id_petugas = p.id_petugas', 'left')
@@ -80,7 +80,7 @@ class PenggunaController extends ResourceController
 
         $input = $this->request->getJSON(true) ?? $this->request->getPost();
 
-        $required = ['nama_lengkap', 'jenis_kelamin', 'email', 'username', 'password', 'role'];
+        $required = ['nama_lengkap', 'email', 'username', 'password', 'role'];
         foreach ($required as $f) {
             if (empty($input[$f])) {
                 return $this->failValidationErrors("Field '{$f}' wajib diisi.");
@@ -117,7 +117,7 @@ class PenggunaController extends ResourceController
 
         $petugasModel->insert([
             'nama_lengkap'  => $input['nama_lengkap'],
-            'jenis_kelamin' => $input['jenis_kelamin'],
+            
             'email'         => $input['email'],
             'username'      => $input['username'],
             'password_hash' => password_hash($input['password'], PASSWORD_DEFAULT),
@@ -192,7 +192,7 @@ class PenggunaController extends ResourceController
 
         $updateData = array_filter([
             'nama_lengkap'  => $input['nama_lengkap']  ?? null,
-            'jenis_kelamin' => $input['jenis_kelamin']  ?? null,
+            
             'email'         => $input['email']          ?? null,
             'unit_kerja'    => $input['unit_kerja']     ?? null,
             'no_hp'         => $input['no_hp']          ?? null,

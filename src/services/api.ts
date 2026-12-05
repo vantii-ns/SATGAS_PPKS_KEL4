@@ -95,7 +95,8 @@ export interface JenisKejadian {
 
 export interface LokasiKampus {
   id_lokasi: number
-  kampus: string
+  /** kampus tidak ada di schema DB saat ini — opsional */
+  kampus?: string
   nama_area: string
   kategori_zona: string
   koordinat_agregat_lat?: number
@@ -176,12 +177,48 @@ export async function kirimLaporan(
   payload: LaporanPayload,
   files: File[] = [],
 ): Promise<KirimLaporanResult> {
-  const body = new FormData()
-  body.append("payload", JSON.stringify(payload))
-  files.forEach((file) => body.append("lampiran[]", file, file.name))
+  if (files.length > 0) {
+    // Multipart/form-data agar file bisa diupload ke backend
+    const form = new FormData()
+    // Kirim setiap field laporan secara eksplisit (CI4 baca via getPost)
+    form.append("metode_pelaporan",    payload.metode_pelaporan)
+    form.append("peran_pelapor",       payload.peran_pelapor)
+    form.append("jenis_kelamin",       payload.jenis_kelamin)
+    form.append("email_pelapor",       payload.email_pelapor)
+    form.append("no_hp_pelapor",       payload.no_hp_pelapor)
+    form.append("id_jenis_kejadian",   String(payload.id_jenis_kejadian))
+    form.append("tanggal_kejadian",    payload.tanggal_kejadian)
+    form.append("kronologi",           payload.kronologi)
+    form.append("persetujuan_privasi", "1")
+    if (payload.nama_pelapor)              form.append("nama_pelapor",             payload.nama_pelapor)
+    if (payload.perkiraan_waktu)           form.append("perkiraan_waktu",          payload.perkiraan_waktu)
+    if (payload.id_lokasi)                 form.append("id_lokasi",                String(payload.id_lokasi))
+    if (payload.detail_lokasi_terbatas)    form.append("detail_lokasi_terbatas",   payload.detail_lokasi_terbatas)
+    form.append("terlapor",            JSON.stringify(payload.terlapor))
+    files.forEach((f, i) => form.append(`lampiran[${i}]`, f, f.name))
+
+    const token = getToken()
+    const headers: Record<string, string> = {}
+    if (token) headers["Authorization"] = `Bearer ${token}`
+    // JANGAN set Content-Type — browser otomatis isi boundary multipart
+
+    let res: Response
+    try {
+      res = await fetch(`${BASE_URL}/laporan`, {
+        method: "POST", body: form, headers, credentials: "include",
+      })
+    } catch {
+      throw new ApiError("Backend tidak terjangkau. Pastikan server berjalan di localhost:8080.", 0)
+    }
+    const json = (await res.json().catch(() => null)) as (KirimLaporanResult & { message?: string }) | null
+    if (!res.ok) throw new ApiError(json?.message || `Request gagal (HTTP ${res.status}).`, res.status)
+    return json as KirimLaporanResult
+  }
+
+  // Tanpa file — JSON biasa
   return request<KirimLaporanResult>("/laporan", {
     method: "POST",
-    body,
+    body: JSON.stringify(payload),
   })
 }
 
