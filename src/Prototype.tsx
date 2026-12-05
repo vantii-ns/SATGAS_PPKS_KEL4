@@ -33,6 +33,7 @@ type PetugasInfo = {
   role: "admin" | "pendamping"
   bidang?: "psikolog" | "hukum" | null
   unit_kerja: string
+  isLive: boolean
 }
 
 type ReportHistory = { label: string; at: string; actor: string }
@@ -522,10 +523,23 @@ function StaffLogin({ enter, close }: { enter: (r: Role, info: PetugasInfo) => v
       const { id_petugas, nama_lengkap, role, bidang, unit_kerja } = res.petugas
       let mapped: Role = "admin"
       if (role === "pendamping") mapped = bidang === "hukum" ? "legal" : "psychologist"
-      enter(mapped, { id_petugas, nama_lengkap, role, bidang, unit_kerja })
+      enter(mapped, { id_petugas, nama_lengkap, role, bidang, unit_kerja, isLive: true })
     } catch (e) {
       setError(e instanceof Error ? e.message : "Login gagal. Periksa koneksi server.")
     } finally { setLoading(null) }
+  }
+
+  const demo = (r: Role) => {
+    setLoading(r)
+    const info: PetugasInfo = {
+      id_petugas: 0,
+      nama_lengkap: roleLabel(r),
+      role: r === "admin" ? "admin" : "pendamping",
+      bidang: r === "legal" ? "hukum" : r === "psychologist" ? "psikolog" : null,
+      unit_kerja: "Satgas PPKS UINSA",
+      isLive: false,
+    }
+    setTimeout(() => enter(r, info), 450)
   }
 
   return (
@@ -535,8 +549,8 @@ function StaffLogin({ enter, close }: { enter: (r: Role, info: PetugasInfo) => v
         <Brand />
         <div className="auth-tag">LOGIN PETUGAS</div>
         <h1>Masuk ke ruang kerja</h1>
-        <p>Masuk dengan kata sandi akun petugas. Jika belum memilikinya, minta admin mengatur ulang.</p>
-        <label>USERNAME ATAU EMAIL<input value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Username atau email petugas" disabled={!!loading} /></label>
+        <p>Login menggunakan akun backend, atau pilih akun simulasi di bawah.</p>
+        <label>USERNAME ATAU EMAIL<input value={username} onChange={(e) => setUsername(e.target.value)} placeholder="siti.rahma@uinsa.ac.id" disabled={!!loading} /></label>
         <label>PASSWORD
           <div>
             <input type={show ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" disabled={!!loading} onKeyDown={(e) => e.key === "Enter" && tryLogin()} />
@@ -545,6 +559,21 @@ function StaffLogin({ enter, close }: { enter: (r: Role, info: PetugasInfo) => v
         </label>
         {error && <Alert kind="error">{error}</Alert>}
         <Button kind="green" disabled={!!loading} onClick={tryLogin}>{loading === "login" ? "Memuat..." : "Masuk"}</Button>
+        <div className="demo-accounts">
+          <span>AKUN SIMULASI (tanpa backend)</span>
+          <button onClick={() => demo("admin")} disabled={!!loading}>
+            <b>Admin PPKS</b>
+            <small>{loading === "admin" ? "Memuat..." : "Masuk dashboard admin →"}</small>
+          </button>
+          <button onClick={() => demo("psychologist")} disabled={!!loading}>
+            <b>Pendamping Psikolog</b>
+            <small>{loading === "psychologist" ? "Memuat..." : "Masuk dashboard psikolog →"}</small>
+          </button>
+          <button onClick={() => demo("legal")} disabled={!!loading}>
+            <b>Pendamping Hukum</b>
+            <small>{loading === "legal" ? "Memuat..." : "Masuk dashboard hukum →"}</small>
+          </button>
+        </div>
       </section>
     </div>
   )

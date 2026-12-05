@@ -18,19 +18,19 @@ use Config\Services;
 /**
  * LaporanController
  *
- * POST   /api/v1/laporan                      – kirim laporan baru (publik)
- * GET    /api/v1/laporan/lacak/{nomor_tiket}  – lacak laporan (publik, verifikasi no HP)
- * GET    /api/v1/laporan                      – daftar semua laporan (admin)
- * GET    /api/v1/laporan/{id}                 – detail laporan (admin/pendamping)
- * GET    /api/v1/laporan/lampiran/{id}         – unduh lampiran (admin/pendamping yang ditugaskan)
- * PATCH  /api/v1/laporan/{id}/status          – perbarui status (admin, keterangan wajib)
+ * POST   /api/v1/laporan                      â€“ kirim laporan baru (publik)
+ * GET    /api/v1/laporan/lacak/{nomor_tiket}  â€“ lacak laporan (publik, verifikasi no HP)
+ * GET    /api/v1/laporan                      â€“ daftar semua laporan (admin)
+ * GET    /api/v1/laporan/{id}                 â€“ detail laporan (admin/pendamping)
+ * GET    /api/v1/laporan/lampiran/{id}         â€“ unduh lampiran (admin/pendamping yang ditugaskan)
+ * PATCH  /api/v1/laporan/{id}/status          â€“ perbarui status (admin, keterangan wajib)
  */
 class LaporanController extends ResourceController
 {
     protected $format = 'json';
 
     // ----------------------------------------------------------------
-    // POST /api/v1/laporan  (publik — tidak butuh auth)
+    // POST /api/v1/laporan  (publik â€” tidak butuh auth)
     // ----------------------------------------------------------------
     public function kirim()
     {
@@ -38,21 +38,23 @@ class LaporanController extends ResourceController
 
         $uploadedFiles = [];
         if (str_starts_with(strtolower($this->request->getHeaderLine('Content-Type')), 'multipart/form-data')) {
-            $payload = $this->request->getPost('payload');
-            if (! is_string($payload)) {
+            // Baca field individual ATAU JSON string 'payload'
+            $post = $this->request->getPost();
+            if (! empty($post['metode_pelaporan'])) {
+                $input = $post;
+                if (isset($input['terlapor']) && is_string($input['terlapor'])) {
+                    try { $input['terlapor'] = json_decode($input['terlapor'], true, 512, JSON_THROW_ON_ERROR); }
+                    catch (\JsonException $e) { return $this->failValidationErrors('Format terlapor tidak valid.'); }
+                }
+                if (isset($input['id_jenis_kejadian'])) $input['id_jenis_kejadian'] = (int) $input['id_jenis_kejadian'];
+                if (isset($input['id_lokasi'])) $input['id_lokasi'] = (int) $input['id_lokasi'];
+                if (isset($input['persetujuan_privasi'])) $input['persetujuan_privasi'] = filter_var($input['persetujuan_privasi'], FILTER_VALIDATE_BOOLEAN);
+            } elseif (! empty($post['payload'])) {
+                try { $input = json_decode($post['payload'], true, 512, JSON_THROW_ON_ERROR); }
+                catch (\JsonException $e) { return $this->failValidationErrors('Format JSON laporan tidak valid.'); }
+            } else {
                 return $this->failValidationErrors('Data laporan tidak ditemukan.');
             }
-
-            try {
-                $input = json_decode($payload, true, 512, JSON_THROW_ON_ERROR);
-            } catch (\JsonException $exception) {
-                return $this->failValidationErrors('Format JSON laporan tidak valid.');
-            }
-            if (! is_array($input)) {
-                return $this->failValidationErrors('Format JSON laporan tidak valid.');
-            }
-
-            $uploadedFiles = $this->request->getFileMultiple('lampiran') ?? [];
         } else {
             try {
                 $input = $this->request->getJSON(true);
@@ -287,12 +289,12 @@ class LaporanController extends ResourceController
                     $originalName = 'lampiran';
                 }
                 if (! $lampiranModel->insert([
-                    'id_laporan'    => (int) $idLaporan,
-                    'nama_file_asli'=> $originalName,
-                    'file_path'     => $storedPath,
-                    'tipe_mime'     => $mimeType,
-                    'ukuran_bytes'  => $fileSize,
-                    'status_unggah' => 'terunggah',
+                    'id_laporan'      => (int) $idLaporan,
+                    'nama_file_asli'  => $originalName,
+                    'nama_file_simpan'=> $storedName,
+                    'path_relatif'    => $storedPath,
+                    'mime_type'       => $mimeType,
+                    'ukuran_bytes'    => $fileSize,
                 ])) {
                     $db->transRollback();
                     $this->cleanupStoredAttachments($storedPaths);
@@ -434,7 +436,7 @@ class LaporanController extends ResourceController
     }
 
     // ----------------------------------------------------------------
-    // GET /api/v1/laporan  (admin — butuh auth)
+    // GET /api/v1/laporan  (admin â€” butuh auth)
     // ----------------------------------------------------------------
     public function index()
     {
@@ -487,7 +489,7 @@ class LaporanController extends ResourceController
     }
 
     // ----------------------------------------------------------------
-    // GET /api/v1/laporan/{id}  (admin/pendamping — butuh auth)
+    // GET /api/v1/laporan/{id}  (admin/pendamping â€” butuh auth)
     // ----------------------------------------------------------------
     public function show($id = null)
     {
@@ -518,7 +520,7 @@ class LaporanController extends ResourceController
         $laporan['terlapor']       = $terlaporModel->getByLaporan((int) $id);
         $laporan['riwayat_status'] = $riwayatModel->getByLaporan((int) $id);
         $laporan['lampiran']       = (new LampiranBuktiModel())->select(
-            'id_lampiran, nama_file_asli, tipe_mime, ukuran_bytes, uploaded_at'
+            'id_lampiran, nama_file_asli, mime_type, ukuran_bytes, path_relatif, created_at'
         )->where('id_laporan', (int) $id)->findAll();
 
         return $this->respond([
@@ -530,7 +532,7 @@ class LaporanController extends ResourceController
     public function unduhLampiran($id = null)
     {
         $attachment = (new LampiranBuktiModel())->find((int) $id);
-        if (! $attachment || $attachment['status_unggah'] !== 'terunggah') {
+        if (! $attachment) {
             return $this->failNotFound('Lampiran tidak ditemukan.');
         }
 
@@ -548,7 +550,7 @@ class LaporanController extends ResourceController
             }
         }
 
-        $path = $attachment['file_path'];
+        $path = $attachment['path_relatif'];
         if (! is_file($path) || ! is_readable($path)) {
             return $this->failNotFound('File lampiran tidak tersedia.');
         }
@@ -556,7 +558,7 @@ class LaporanController extends ResourceController
         return $this->response
             ->download($path, null)
             ->setFileName($attachment['nama_file_asli'])
-            ->setHeader('Content-Type', $attachment['tipe_mime'])
+            ->setHeader('Content-Type', $attachment['mime_type'])
             ->setHeader('X-Content-Type-Options', 'nosniff');
     }
 
@@ -572,7 +574,7 @@ class LaporanController extends ResourceController
     }
 
     // ----------------------------------------------------------------
-    // PATCH /api/v1/laporan/{id}/status  (admin — butuh auth)
+    // PATCH /api/v1/laporan/{id}/status  (admin â€” butuh auth)
     // ----------------------------------------------------------------
     public function updateStatus($id = null)
     {

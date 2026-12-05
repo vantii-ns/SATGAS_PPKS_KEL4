@@ -22,7 +22,6 @@ class PetugasModel extends Model
 
     protected $allowedFields = [
         'nama_lengkap',
-        'jenis_kelamin',
         'email',
         'username',
         'password_hash',
@@ -36,7 +35,6 @@ class PetugasModel extends Model
 
     protected $validationRules = [
         'nama_lengkap'  => 'required|min_length[3]',
-        'jenis_kelamin' => 'required|in_list[perempuan,laki_laki,tidak_menyebutkan]',
         'email'         => 'required|valid_email|is_unique[petugas.email,id_petugas,{id_petugas}]',
         'username'      => 'required|min_length[4]|is_unique[petugas.username,id_petugas,{id_petugas}]',
         'role'          => 'required|in_list[admin,pendamping]',
@@ -71,7 +69,7 @@ class PetugasModel extends Model
     {
         $db = \Config\Database::connect();
         return $db->table('petugas p')
-            ->select('p.id_petugas, p.nama_lengkap, p.jenis_kelamin, p.unit_kerja, pp.bidang, pp.gelar_spesialisasi, pp.is_tersedia')
+            ->select('p.id_petugas, p.nama_lengkap, p.unit_kerja, pp.bidang, pp.gelar_spesialisasi, pp.is_tersedia')
             ->join('profil_pendamping pp', 'pp.id_petugas = p.id_petugas')
             ->where('p.role', 'pendamping')
             ->where('p.is_active', 1)
