@@ -609,10 +609,10 @@ export function ReportWizard({
     if (step === 3 && data.story.trim().length < 10)
       next.story = "Kronologi minimal 10 karakter agar laporan dapat ditinjau."
     if (step === 4) {
-      if (!/^[0-9+][0-9\s-]{8,14}$/.test(data.phone.trim()))
-        next.phone = "Masukkan nomor handphone yang valid (9–15 digit)."
+      if (data.phone.trim() && !/^[0-9+][0-9\s-]{8,14}$/.test(data.phone.trim()))
+        next.phone = "Nomor handphone tidak valid jika diisi (9–15 digit)."
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim()))
-        next.email = "Masukkan alamat email yang valid."
+        next.email = "Email wajib diisi dan harus berformat valid."
       if (!data.agree) next.agree = "Persetujuan diperlukan untuk melanjutkan."
       if (data.files.length > 3) next.files = "Lampiran maksimal 3 file."
       if (data.files.some((file) => file.size > 10 * 1024 * 1024)) next.files = "Ukuran setiap lampiran maksimal 10 MB."
@@ -675,7 +675,7 @@ export function ReportWizard({
       jenis_kelamin: mapGender(data.reporterGender),
       nama_pelapor: data.reporterName || undefined,
       email_pelapor: data.email,
-      no_hp_pelapor: data.phone,
+      no_hp_pelapor: data.phone.trim() || undefined,
       id_jenis_kejadian: jenisKejadian.id_jenis_kejadian,
       tanggal_kejadian: data.date,
       perkiraan_waktu: data.time || undefined,
@@ -1136,16 +1136,16 @@ function StepFour({
   return (
     <div className="evidence">
       <label className="contact">
-        NOMOR HANDPHONE <b>WAJIB</b>
+        NOMOR HANDPHONE <span className="optional-label">OPSIONAL</span>
         <input
           value={data.phone}
           onChange={(e) => set("phone", e.target.value)}
-          placeholder="Contoh: 081234567890"
+          placeholder="Contoh: 081234567890 (opsional)"
         />
         {errors?.phone && <small className="field-error">{errors.phone}</small>}
       </label>
       <label className="contact">
-        EMAIL <b>WAJIB · NOTIFIKASI OTOMATIS BELUM AKTIF</b>
+        EMAIL <b>WAJIB</b>
         <input
           type="email"
           value={data.email}

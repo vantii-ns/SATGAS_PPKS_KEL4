@@ -18,19 +18,19 @@ use Config\Services;
 /**
  * LaporanController
  *
- * POST   /api/v1/laporan                      â€“ kirim laporan baru (publik)
- * GET    /api/v1/laporan/lacak/{nomor_tiket}  â€“ lacak laporan (publik, verifikasi no HP)
- * GET    /api/v1/laporan                      â€“ daftar semua laporan (admin)
- * GET    /api/v1/laporan/{id}                 â€“ detail laporan (admin/pendamping)
- * GET    /api/v1/laporan/lampiran/{id}         â€“ unduh lampiran (admin/pendamping yang ditugaskan)
- * PATCH  /api/v1/laporan/{id}/status          â€“ perbarui status (admin, keterangan wajib)
+ * POST   /api/v1/laporan                      ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“ kirim laporan baru (publik)
+ * GET    /api/v1/laporan/lacak/{nomor_tiket}  ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“ lacak laporan (publik, verifikasi no HP)
+ * GET    /api/v1/laporan                      ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“ daftar semua laporan (admin)
+ * GET    /api/v1/laporan/{id}                 ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“ detail laporan (admin/pendamping)
+ * GET    /api/v1/laporan/lampiran/{id}         ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“ unduh lampiran (admin/pendamping yang ditugaskan)
+ * PATCH  /api/v1/laporan/{id}/status          ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“ perbarui status (admin, keterangan wajib)
  */
 class LaporanController extends ResourceController
 {
     protected $format = 'json';
 
     // ----------------------------------------------------------------
-    // POST /api/v1/laporan  (publik â€” tidak butuh auth)
+    // POST /api/v1/laporan  (publik ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â tidak butuh auth)
     // ----------------------------------------------------------------
     public function kirim()
     {
@@ -71,7 +71,7 @@ class LaporanController extends ResourceController
 
         // --- Validasi field wajib ---
         $required = ['metode_pelaporan', 'peran_pelapor', 'jenis_kelamin',
-                     'email_pelapor', 'no_hp_pelapor',
+                     'email_pelapor',
                      'id_jenis_kejadian', 'tanggal_kejadian', 'kronologi',
                      'persetujuan_privasi', 'terlapor'];
 
@@ -171,7 +171,7 @@ class LaporanController extends ResourceController
             'peran_pelapor'         => $input['peran_pelapor'],
             'jenis_kelamin'         => $input['jenis_kelamin'],
             'email_pelapor'         => $input['email_pelapor'],
-            'no_hp_pelapor'         => $input['no_hp_pelapor'],
+            'no_hp_pelapor'         => $input['no_hp_pelapor'] ?? null,
             'nama_pelapor'          => $input['nama_pelapor'] ?? null,
             'id_jenis_kejadian'     => (int) $input['id_jenis_kejadian'],
             'tanggal_kejadian'      => $input['tanggal_kejadian'],
@@ -373,12 +373,12 @@ class LaporanController extends ResourceController
     // ----------------------------------------------------------------
     public function lacak(string $nomorTiket)
     {
-        // Verifikasi akses via no HP (dikirim di header X-Kode-Akses atau query param)
-        $noHpInput = $this->request->getHeaderLine('X-Kode-Akses')
-            ?: $this->request->getGet('no_hp');
+        // Verifikasi akses via Email (header X-Kode-Akses)
+        $emailInput = trim($this->request->getHeaderLine('X-Kode-Akses')
+            ?: $this->request->getGet('email') ?? '');
 
-        if (! $noHpInput) {
-            return $this->failValidationErrors('Nomor handphone verifikasi diperlukan (header X-Kode-Akses atau query no_hp).');
+        if (! $emailInput) {
+            return $this->failValidationErrors('Email verifikasi diperlukan (header X-Kode-Akses).');
         }
 
         helper('enkripsi');
@@ -386,7 +386,7 @@ class LaporanController extends ResourceController
         $laporanModel = new LaporanModel();
         $laporan = $laporanModel
             ->select('id_laporan, nomor_tiket, peran_pelapor, jenis_kelamin, id_jenis_kejadian, '
-                   . 'tanggal_kejadian, id_lokasi, status_laporan, no_hp_pelapor, created_at')
+                   . 'tanggal_kejadian, id_lokasi, status_laporan, email_pelapor, created_at')
             ->where('nomor_tiket', $nomorTiket)
             ->first();
 
@@ -394,16 +394,13 @@ class LaporanController extends ResourceController
             return $this->failNotFound('Nomor tiket tidak ditemukan.');
         }
 
-        // Verifikasi no HP
-        $noHpTersimpan = dekripsi_field($laporan['no_hp_pelapor']);
-        $noHpBersih    = preg_replace('/\D/', '', $noHpInput);
-        $tersimpanBersih = preg_replace('/\D/', '', $noHpTersimpan);
-
-        if ($noHpBersih !== $tersimpanBersih) {
-            return $this->failUnauthorized('Verifikasi gagal. Nomor handphone tidak sesuai.');
+        // Verifikasi email
+        $emailTersimpan = dekripsi_field($laporan['email_pelapor'] ?? '');
+        if (strtolower(trim($emailInput)) !== strtolower(trim($emailTersimpan))) {
+            return $this->failUnauthorized('Verifikasi gagal. Email tidak sesuai.');
         }
 
-        unset($laporan['no_hp_pelapor']);
+        unset($laporan['email_pelapor']);
 
         // Riwayat status publik (keterangan tampil, catatan_internal tidak)
         $riwayatModel = new RiwayatStatusModel();
@@ -436,7 +433,7 @@ class LaporanController extends ResourceController
     }
 
     // ----------------------------------------------------------------
-    // GET /api/v1/laporan  (admin â€” butuh auth)
+    // GET /api/v1/laporan  (admin ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â butuh auth)
     // ----------------------------------------------------------------
     public function index()
     {
@@ -489,7 +486,7 @@ class LaporanController extends ResourceController
     }
 
     // ----------------------------------------------------------------
-    // GET /api/v1/laporan/{id}  (admin/pendamping â€” butuh auth)
+    // GET /api/v1/laporan/{id}  (admin/pendamping ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â butuh auth)
     // ----------------------------------------------------------------
     public function show($id = null)
     {
@@ -574,7 +571,7 @@ class LaporanController extends ResourceController
     }
 
     // ----------------------------------------------------------------
-    // PATCH /api/v1/laporan/{id}/status  (admin â€” butuh auth)
+    // PATCH /api/v1/laporan/{id}/status  (admin ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â butuh auth)
     // ----------------------------------------------------------------
     public function updateStatus($id = null)
     {

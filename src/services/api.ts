@@ -145,7 +145,7 @@ export interface LaporanPayload {
   jenis_kelamin: "perempuan" | "laki_laki" | "tidak_menyebutkan"
   nama_pelapor?: string
   email_pelapor: string
-  no_hp_pelapor: string
+  no_hp_pelapor?: string
   id_jenis_kejadian: number
   tanggal_kejadian: string   // format YYYY-MM-DD
   perkiraan_waktu?: string
@@ -185,7 +185,7 @@ export async function kirimLaporan(
     form.append("peran_pelapor",       payload.peran_pelapor)
     form.append("jenis_kelamin",       payload.jenis_kelamin)
     form.append("email_pelapor",       payload.email_pelapor)
-    form.append("no_hp_pelapor",       payload.no_hp_pelapor)
+    if (payload.no_hp_pelapor)         form.append("no_hp_pelapor", payload.no_hp_pelapor)
     form.append("id_jenis_kejadian",   String(payload.id_jenis_kejadian))
     form.append("tanggal_kejadian",    payload.tanggal_kejadian)
     form.append("kronologi",           payload.kronologi)
@@ -259,15 +259,15 @@ export interface LacakResult {
   }
 }
 
-/** Lacak laporan. noHp dikirim via header X-Kode-Akses sesuai backend. */
+/** Lacak laporan. email dikirim via header X-Kode-Akses sesuai backend. */
 export async function lacakLaporan(
   nomorTiket: string,
-  noHp: string,
+  email: string,
 ): Promise<LacakResult> {
   return request<LacakResult>(
     `/laporan/lacak/${encodeURIComponent(nomorTiket)}`,
     {},
-    { "X-Kode-Akses": noHp },
+    { "X-Kode-Akses": email },
   )
 }
 
@@ -285,29 +285,42 @@ export interface PesanPublikItem {
   created_at: string
 }
 
-/** Ambil riwayat pesan ruang admin_pelapor — tanpa login. */
+/** Ambil riwayat pesan ruang admin_pelapor — tanpa login. Verifikasi via email. */
 export async function getPesanPublik(
   nomorTiket: string,
-  noHp: string,
+  email: string,
 ): Promise<PesanPublikItem[]> {
   const res = await request<{ pesan: PesanPublikItem[] }>(
     `/laporan/lacak/${encodeURIComponent(nomorTiket)}/pesan`,
     {},
-    { "X-Kode-Akses": noHp },
+    { "X-Kode-Akses": email },
   )
   return res.pesan
 }
 
-/** Kirim pesan dari sisi pelapor — tanpa login. */
+/** Ambil semua pesan dari semua ruang aktif laporan (admin + pendamping) — tanpa login. */
+export async function getSemuaPesanPublik(
+  nomorTiket: string,
+  email: string,
+): Promise<(PesanPublikItem & { label_ruang?: string })[]> {
+  const res = await request<{ pesan: (PesanPublikItem & { label_ruang?: string })[] }>(
+    `/laporan/lacak/${encodeURIComponent(nomorTiket)}/semua-pesan`,
+    {},
+    { "X-Kode-Akses": email },
+  )
+  return res.pesan
+}
+
+/** Kirim pesan dari sisi pelapor — tanpa login. Verifikasi via email. */
 export async function kirimPesanPublik(
   nomorTiket: string,
-  noHp: string,
+  email: string,
   isiPesan: string,
 ): Promise<void> {
   await request(
     `/laporan/lacak/${encodeURIComponent(nomorTiket)}/pesan`,
     { method: "POST", body: JSON.stringify({ isi_pesan: isiPesan }) },
-    { "X-Kode-Akses": noHp },
+    { "X-Kode-Akses": email },
   )
 }
 

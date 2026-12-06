@@ -12,7 +12,7 @@ import * as Api from "./services/api"
 // ─────────────────────────────────────────────
 // Types
 // ─────────────────────────────────────────────
-type PublicPage = "Beranda" | "Informasi & Panduan" | "Lacak Laporan" | "Pusat Bantuan"
+type PublicPage = "Beranda" | "Informasi & Panduan" | "Lacak Laporan" | "Pusat Bantuan" | "Pendampingan Psikologis" | "Bantuan Hukum"
 type Role = "admin" | "psychologist" | "legal"
 type SupportType = "Psikolog" | "Hukum"
 type Status = "Diterima" | "Dalam Verifikasi" | "Dalam Penanganan" | "Menunggu Tindak Lanjut" | "Selesai"
@@ -251,7 +251,7 @@ function PublicHeader({
   )
 }
 
-function PublicHome({ start, track, info }: { start: () => void; track: () => void; info: () => void }) {
+function PublicHome({ start, track, info, psikolog, hukum }: { start: () => void; track: () => void; info: () => void; psikolog: () => void; hukum: () => void }) {
   return (
     <main className="public-main">
       <section className="public-hero">
@@ -279,8 +279,8 @@ function PublicHome({ start, track, info }: { start: () => void; track: () => vo
           <p>Pilih layanan sesuai kebutuhan dan kendali Anda.</p>
         </div>
         <div className="public-services">
-          <button><i className="rose"><Icon name="heart" /></i><h3>Pendampingan Psikologis</h3><p>Dukungan empatik melalui petugas yang ditugaskan.</p><b>Pelajari alur <Icon name="arrow" size={14} /></b></button>
-          <button><i className="gold"><Icon name="scale" /></i><h3>Bantuan Hukum</h3><p>Informasi pendampingan hukum sesuai kebutuhan.</p><b>Pelajari alur <Icon name="arrow" size={14} /></b></button>
+          <button onClick={psikolog}><i className="rose"><Icon name="heart" /></i><h3>Pendampingan Psikologis</h3><p>Dukungan empatik melalui petugas yang ditugaskan.</p><b>Pelajari alur <Icon name="arrow" size={14} /></b></button>
+          <button onClick={hukum}><i className="gold"><Icon name="scale" /></i><h3>Bantuan Hukum</h3><p>Informasi pendampingan hukum sesuai kebutuhan.</p><b>Pelajari alur <Icon name="arrow" size={14} /></b></button>
           <button onClick={info}><i className="blue"><Icon name="book" /></i><h3>Informasi & Panduan</h3><p>Materi edukasi hak, pelaporan, dan pencegahan.</p><b>Buka informasi <Icon name="arrow" size={14} /></b></button>
         </div>
       </section>
@@ -296,21 +296,28 @@ function PublicHome({ start, track, info }: { start: () => void; track: () => vo
   )
 }
 
-function Tracker({ openChat }: { openChat: (r: ReportView) => void }) {
-  const [id, setId] = useState(""), [phone, setPhone] = useState(""),
-    [result, setResult] = useState<ReportView | null>(null),
+function Tracker({ openChat, initialResult, onEmailFound }: {
+  openChat: (r: ReportView) => void
+  initialResult?: ReportView | null
+  onEmailFound?: (email: string) => void
+}) {
+  const [id, setId] = useState(initialResult?.id ?? ""),
+    [email, setEmail] = useState(""),
+    [result, setResult] = useState<ReportView | null>(initialResult ?? null),
     [error, setError] = useState(""), [loading, setLoading] = useState(false)
 
   const verify = async (e: FormEvent) => {
     e.preventDefault()
+    if (!id.trim()) { setError("ID laporan wajib diisi."); return }
+    if (!email.trim()) { setError("Email wajib diisi untuk verifikasi."); return }
     setError(""); setResult(null); setLoading(true)
     try {
-      const res = await Api.lacakLaporan(id.trim(), phone.trim())
+      const res = await Api.lacakLaporan(id.trim(), email.trim())
       const lap = res.laporan
       const reportFromApi: ReportView = {
         id: lap.nomor_tiket,
         idLaporan: lap.id_laporan,
-        data: { method: "Pelaporan privat", role: lap.peran_pelapor, reporterName: "", reporterGender: lap.jenis_kelamin, type: "", date: "", time: "", location: "", perpetratorCategory: "", perpetratorIdentity: "", perpetratorGender: "", perpetratorDescription: "", story: "", files: [], phone: phone.trim(), email: "", agree: true },
+        data: { method: "Pelaporan privat", role: lap.peran_pelapor, reporterName: "", reporterGender: lap.jenis_kelamin, type: "", date: "", time: "", location: "", perpetratorCategory: "", perpetratorIdentity: "", perpetratorGender: "", perpetratorDescription: "", story: "", files: [], phone: "", email: email.trim(), agree: true },
         submittedAt: lap.created_at,
         status: statusDbToUi(lap.status_laporan),
         statusDb: lap.status_laporan,
@@ -325,8 +332,9 @@ function Tracker({ openChat }: { openChat: (r: ReportView) => void }) {
         notes: [],
       }
       setResult(reportFromApi)
+      onEmailFound?.(email.trim())
     } catch (error) {
-      setError(error instanceof Error ? error.message : "Gagal memuat laporan.")
+      setError(error instanceof Error ? error.message : "Gagal memuat laporan. Pastikan ID dan email sudah benar.")
     }
     setLoading(false)
   }
@@ -336,12 +344,22 @@ function Tracker({ openChat }: { openChat: (r: ReportView) => void }) {
       <div className="subpage-heading">
         <span className="eyebrow">PELACAKAN DENGAN VERIFIKASI</span>
         <h1>Lacak perkembangan laporan</h1>
-        <p>ID saja tidak cukup. Masukkan nomor handphone yang digunakan saat melapor.</p>
+        <p>
+          Masukkan ID laporan yang diterima di email, lalu verifikasi dengan email yang sama yang digunakan saat melapor.
+        </p>
       </div>
       <div className="tracker-grid">
         <form className="track-form" onSubmit={verify}>
-          <label>ID LAPORAN<input value={id} onChange={(e) => setId(e.target.value)} placeholder="Masukkan ID laporan" disabled={loading} /></label>
-          <label>NOMOR HANDPHONE<input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Nomor saat melapor" disabled={loading} /></label>
+          <label>ID LAPORAN<input value={id} onChange={(e) => setId(e.target.value)} placeholder="Contoh: PPKS-261205-XXXX" disabled={loading} /></label>
+          <label>EMAIL
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Email yang digunakan saat melapor"
+              disabled={loading}
+            />
+          </label>
           {error && <Alert kind="error">{error}</Alert>}
           <Button type="submit" kind="green" icon="search" disabled={loading}>{loading ? "Memverifikasi..." : "Verifikasi & lacak"}</Button>
         </form>
@@ -385,7 +403,14 @@ function PrivateChat({ report, back }: { report: ReportView; back: () => void })
     let active = true
     setLoadingMessages(true)
     setApiError("")
-    Api.getPesanPublik(report.id, report.data.phone)
+    // Gunakan email sebagai verifikasi (email sudah wajib, HP opsional)
+    const verifikasi = report.data.email || report.data.phone
+    if (!verifikasi) {
+      setApiError("Tidak dapat memuat pesan: data verifikasi tidak tersedia.")
+      setLoadingMessages(false)
+      return
+    }
+    Api.getPesanPublik(report.id, verifikasi)
       .then((pesan) => {
         if (!active) return
         setMessages(pesan.map((m) => ({
@@ -402,16 +427,18 @@ function PrivateChat({ report, back }: { report: ReportView; back: () => void })
       })
       .finally(() => { if (active) setLoadingMessages(false) })
     return () => { active = false }
-  }, [report.id, report.data.phone])
+  }, [report.id, report.data.email, report.data.phone])
 
   const send = async (e: FormEvent) => {
     e.preventDefault()
     if (!draft.trim() || loading) return
     setLoading(true); setApiError("")
     try {
-      await Api.kirimPesanPublik(report.id, report.data.phone, draft.trim())
+      const verifikasi = report.data.email || report.data.phone
+      if (!verifikasi) throw new Error("Data verifikasi tidak tersedia.")
+      await Api.kirimPesanPublik(report.id, verifikasi, draft.trim())
       setDraft("")
-      const pesan = await Api.getPesanPublik(report.id, report.data.phone)
+      const pesan = await Api.getPesanPublik(report.id, verifikasi)
       setMessages(pesan.map((m) => ({
         mine: m.peran_pengirim === "pelapor",
         text: m.isi_pesan,
@@ -451,6 +478,115 @@ function PrivateChat({ report, back }: { report: ReportView; back: () => void })
   )
 }
 
+// ─────────────────────────────────────────────
+// Halaman Pendampingan Psikologis (publik)
+// ─────────────────────────────────────────────
+function PendampinganPsikologisPage({ back }: { back: () => void }) {
+  return (
+    <main className="public-subpage">
+      <div className="subpage-heading">
+        <span className="eyebrow"><Icon name="heart" size={13} /> PENDAMPINGAN PSIKOLOGIS</span>
+        <h1>Dukungan emosional dan psikologis</h1>
+        <p>Layanan pendampingan psikologis disediakan untuk membantu korban kekerasan seksual dan perundungan di lingkungan kampus memulihkan kondisi mental dan emosional.</p>
+      </div>
+      <div style={{ display: "grid", gap: 16, maxWidth: 760, margin: "0 auto" }}>
+        <section className="track-result" style={{ padding: 28 }}>
+          <h3 style={{ fontFamily: "Manrope", fontSize: 15, fontWeight: 700, marginBottom: 12 }}>Apa itu Pendampingan Psikologis?</h3>
+          <p style={{ fontSize: 13, lineHeight: 1.65, color: "var(--text)" }}>
+            Pendampingan psikologis adalah layanan konseling dan dukungan emosional yang diberikan oleh tenaga psikolog atau konselor terlatih kepada korban atau pelapor yang membutuhkan pertolongan.
+            Layanan ini bersifat rahasia dan tidak diwajibkan untuk melapor terlebih dahulu.
+          </p>
+        </section>
+        <section className="track-result" style={{ padding: 28 }}>
+          <h3 style={{ fontFamily: "Manrope", fontSize: 15, fontWeight: 700, marginBottom: 12 }}>Layanan yang Tersedia</h3>
+          <ul style={{ fontSize: 13, lineHeight: 2, color: "var(--text)", paddingLeft: 20 }}>
+            <li>Konseling individual untuk korban kekerasan seksual dan perundungan.</li>
+            <li>Dukungan pemulihan kondisi psikologis dan emosional.</li>
+            <li>Asesmen trauma dan penyusunan rencana rasa aman.</li>
+            <li>Pendampingan selama proses pelaporan dan penanganan kasus.</li>
+            <li>Konseling lanjutan dan tindak lanjut pemulihan.</li>
+          </ul>
+        </section>
+        <section className="track-result" style={{ padding: 28 }}>
+          <h3 style={{ fontFamily: "Manrope", fontSize: 15, fontWeight: 700, marginBottom: 12 }}>Cara Mengakses Layanan</h3>
+          <ol style={{ fontSize: 13, lineHeight: 2, color: "var(--text)", paddingLeft: 20 }}>
+            <li>Buat laporan melalui formulir pelaporan Sahabat Kampus.</li>
+            <li>Admin Satgas PPKS akan memverifikasi laporan Anda.</li>
+            <li>Laporan akan didistribusikan kepada pendamping psikolog yang sesuai.</li>
+            <li>Pendamping akan memulai sesi pendampingan dan menghubungi Anda melalui ruang chat privat.</li>
+            <li>Seluruh komunikasi bersifat rahasia dan hanya dapat diakses oleh Anda dan pendamping.</li>
+          </ol>
+        </section>
+        <section className="track-result" style={{ padding: 28 }}>
+          <h3 style={{ fontFamily: "Manrope", fontSize: 15, fontWeight: 700, marginBottom: 12 }}>Kerahasiaan Dijamin</h3>
+          <div className="form-alert success" style={{ margin: 0 }}>
+            <Icon name="lock" size={16} />
+            <span>Seluruh informasi yang Anda sampaikan dalam sesi pendampingan psikologis bersifat sangat rahasia dan hanya dapat diakses oleh pendamping yang ditugaskan.</span>
+          </div>
+        </section>
+        <div style={{ display: "flex", gap: 10, justifyContent: "center", marginTop: 8 }}>
+          <Button kind="outline" onClick={back}>← Kembali ke Beranda</Button>
+          <Button kind="green" icon="arrow" onClick={back}>Buat Laporan</Button>
+        </div>
+      </div>
+    </main>
+  )
+}
+
+// ─────────────────────────────────────────────
+// Halaman Bantuan Hukum (publik)
+// ─────────────────────────────────────────────
+function BantuanHukumPage({ back }: { back: () => void }) {
+  return (
+    <main className="public-subpage">
+      <div className="subpage-heading">
+        <span className="eyebrow"><Icon name="scale" size={13} /> BANTUAN HUKUM</span>
+        <h1>Pendampingan dan konsultasi hukum</h1>
+        <p>Layanan bantuan hukum disediakan untuk memberikan informasi, pendampingan prosedur, dan advokasi kepada korban kekerasan seksual dan perundungan di lingkungan kampus.</p>
+      </div>
+      <div style={{ display: "grid", gap: 16, maxWidth: 760, margin: "0 auto" }}>
+        <section className="track-result" style={{ padding: 28 }}>
+          <h3 style={{ fontFamily: "Manrope", fontSize: 15, fontWeight: 700, marginBottom: 12 }}>Apa itu Bantuan Hukum?</h3>
+          <p style={{ fontSize: 13, lineHeight: 1.65, color: "var(--text)" }}>
+            Bantuan hukum adalah layanan konsultasi dan pendampingan prosedur yang diberikan oleh tenaga hukum terlatih kepada korban yang ingin memahami hak-hak hukumnya atau menempuh jalur hukum formal.
+          </p>
+        </section>
+        <section className="track-result" style={{ padding: 28 }}>
+          <h3 style={{ fontFamily: "Manrope", fontSize: 15, fontWeight: 700, marginBottom: 12 }}>Layanan yang Tersedia</h3>
+          <ul style={{ fontSize: 13, lineHeight: 2, color: "var(--text)", paddingLeft: 20 }}>
+            <li>Konsultasi hak-hak korban kekerasan seksual dan perundungan.</li>
+            <li>Informasi prosedur pelaporan ke pihak berwenang.</li>
+            <li>Pendampingan prosedur hukum di lingkungan kampus.</li>
+            <li>Advokasi kebijakan kampus untuk perlindungan korban.</li>
+            <li>Persiapan pemeriksaan dan konsultasi hukum lanjutan.</li>
+          </ul>
+        </section>
+        <section className="track-result" style={{ padding: 28 }}>
+          <h3 style={{ fontFamily: "Manrope", fontSize: 15, fontWeight: 700, marginBottom: 12 }}>Cara Mengakses Layanan</h3>
+          <ol style={{ fontSize: 13, lineHeight: 2, color: "var(--text)", paddingLeft: 20 }}>
+            <li>Buat laporan melalui formulir pelaporan Sahabat Kampus.</li>
+            <li>Admin Satgas PPKS akan memverifikasi laporan Anda.</li>
+            <li>Laporan akan didistribusikan kepada pendamping hukum yang sesuai.</li>
+            <li>Pendamping hukum akan menghubungi Anda melalui ruang chat privat.</li>
+            <li>Seluruh komunikasi bersifat rahasia dan hanya dapat diakses oleh Anda dan pendamping.</li>
+          </ol>
+        </section>
+        <section className="track-result" style={{ padding: 28 }}>
+          <h3 style={{ fontFamily: "Manrope", fontSize: 15, fontWeight: 700, marginBottom: 12 }}>Perlindungan Identitas</h3>
+          <div className="form-alert success" style={{ margin: 0 }}>
+            <Icon name="shield" size={16} />
+            <span>Identitas Anda dilindungi selama proses hukum. Pendamping hanya akan membuka identitas Anda kepada pihak yang berwenang dengan persetujuan Anda.</span>
+          </div>
+        </section>
+        <div style={{ display: "flex", gap: 10, justifyContent: "center", marginTop: 8 }}>
+          <Button kind="outline" onClick={back}>← Kembali ke Beranda</Button>
+          <Button kind="green" icon="arrow" onClick={back}>Buat Laporan</Button>
+        </div>
+      </div>
+    </main>
+  )
+}
+
 function HelpCenter() {
   const [open, setOpen] = useState(0)
   const [faqs, setFaqs] = useState<Api.FaqBantuan[]>([])
@@ -479,9 +615,9 @@ function HelpCenter() {
           <h2>Panduan penggunaan</h2>
           <ol>
             <li>Buat laporan tanpa login.</li>
-            <li>Simpan ID laporan.</li>
-            <li>Lacak dengan ID dan nomor HP.</li>
-            <li>Buka chat setelah verifikasi.</li>
+            <li>Simpan ID laporan yang dikirim ke email.</li>
+            <li>Lacak dengan ID laporan di halaman Lacak Laporan.</li>
+            <li>Buka chat setelah verifikasi akses.</li>
           </ol>
         </div>
         <div className="faq-list">
@@ -1109,16 +1245,6 @@ function ReportDetail({ role, report, update, back }: {
                   </div>
                 </>
               )}
-              {detail.riwayat_status?.length > 0 && (
-                <>
-                  <h3>Riwayat Status</h3>
-                  <div className="timeline">
-                    {detail.riwayat_status.map((r, i) => (
-                      <div key={i}><i /><p><strong>{r.status_sebelumnya ?? "—"} → {r.status_baru}</strong><span>{r.keterangan} · {r.created_at}</span></p></div>
-                    ))}
-                  </div>
-                </>
-              )}
               {role === "admin" && detail.email_pelapor_plain && (
                 <>
                   <h3>Kontak pelapor · terbatas</h3>
@@ -1175,9 +1301,30 @@ function ReportDetail({ role, report, update, back }: {
             )}
           </section>
           <section className="internal-card history-card">
-            <h3>Riwayat</h3>
-            {detail?.riwayat_status.map((h, i) => <div key={i}><i /><p><strong>{h.status_sebelumnya ?? "—"} → {h.status_baru}</strong><span>{h.keterangan} · {h.created_at}</span></p></div>)}
+            <h3>Riwayat Status</h3>
+            {detail?.riwayat_status.map((h, i) => (
+              <div key={i}><i /><p>
+                <strong>
+                  {/* Terjemahkan label status mentah menjadi lebih mudah dipahami */}
+                  {(() => {
+                    const labelMap: Record<string, string> = {
+                      baru: "Laporan diterima",
+                      terverifikasi: "Terverifikasi",
+                      ditugaskan: "Ditugaskan ke pendamping",
+                      dalam_pendampingan: "Dalam pendampingan",
+                      selesai: "Selesai",
+                    }
+                    const dari = h.status_sebelumnya ? (labelMap[h.status_sebelumnya] ?? h.status_sebelumnya) : "Awal"
+                    const ke = labelMap[h.status_baru] ?? h.status_baru
+                    return `${dari} → ${ke}`
+                  })()}
+                </strong>
+                <span>{h.keterangan}</span>
+                <span style={{ fontSize: "9px", color: "var(--text)" }}>{h.created_at}</span>
+              </p></div>
+            ))}
             {detail && detail.riwayat_status.length === 0 && <p>Belum ada riwayat perubahan status.</p>}
+            {!detail && <p style={{ color: "var(--text)", fontSize: "11px" }}>Memuat riwayat...</p>}
           </section>
           <section className="internal-card">
             <h3>Notifikasi</h3>
@@ -1548,6 +1695,13 @@ function InternalChat({ initialId = "" }: { initialId?: string }) {
     }
   }
 
+  // Saat ruang dipilih: muat pesan dan perbarui badge unread ke 0
+  const pilihRuang = (idRuang: number) => {
+    setSelectedRuangId(idRuang)
+    // Langsung reset badge di state lokal agar hilang setelah dibuka
+    setApiRuang(prev => prev.map(r => r.id_ruang === idRuang ? { ...r, unread_count: 0 } : r))
+  }
+
   return (
     <main className="internal-content">
       <div className="internal-chat">
@@ -1555,7 +1709,7 @@ function InternalChat({ initialId = "" }: { initialId?: string }) {
           <label className="chat-search"><Icon name="search" size={15} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari tiket..." /></label>
           {apiRuang.length === 0 && !chatError && <Empty title="Belum ada ruang chat" text="Ruang chat tersedia setelah laporan masuk." />}
           {apiRuang.map((r) => (
-            <button className={selectedRuangId === r.id_ruang ? "active" : ""} onClick={() => setSelectedRuangId(r.id_ruang)} key={r.id_ruang}>
+            <button className={selectedRuangId === r.id_ruang ? "active" : ""} onClick={() => pilihRuang(r.id_ruang)} key={r.id_ruang}>
               <strong>{r.nomor_tiket}</strong>
               <span>{r.jenis_ruang.replace(/_/g, " ")}</span>
               {r.unread_count > 0 && <b className="badge">{r.unread_count}</b>}
@@ -1569,7 +1723,7 @@ function InternalChat({ initialId = "" }: { initialId?: string }) {
           </header>
           <label className="chat-search" style={{ padding: "0 1rem" }}><Icon name="search" size={15} /><input value={pesanSearch} onChange={(e) => setPesanSearch(e.target.value)} placeholder="Cari isi pesan..." /></label>
           {chatError && <div className="form-alert error" style={{ margin: "8px 12px" }}><Icon name="help" size={14} /> {chatError}</div>}
-          <div ref={bodyRef} style={{ flex: 1, background: "#f7f9f7", padding: "16px", overflowY: "auto", display: "flex", flexDirection: "column", gap: 8 }}>
+          <div ref={bodyRef} style={{ flex: 1, background: "#f7f9f7", padding: "16px", overflowY: "auto", display: "flex", flexDirection: "column", gap: 8, minHeight: 0 }}>
             {apiPesan.map((m) => (
               <div className={`message ${m.peran_pengirim !== "pelapor" ? "mine" : ""}`} key={m.id_pesan}>
                 <small className="msg-sender">{m.nama_tampilan_pengirim}</small>
@@ -2030,9 +2184,22 @@ export default function Prototype() {
     [loginScreen, setLoginScreen] = useState(false),
     [role, setRole] = useState<Role | null>(null),
     [petugas, setPetugas] = useState<PetugasInfo | null>(null),
-    [chat, setChat] = useState<ReportView | null>(null)
+    [chat, setChat] = useState<ReportView | null>(null),
+    // Simpan hasil verifikasi lacak agar tidak perlu isi ulang saat kembali dari chat
+    [trackerResult, setTrackerResult] = useState<ReportView | null>(null),
+    [trackerEmail, setTrackerEmail] = useState("")
 
-  const nav = (p: PublicPage) => { setPage(p); setChat(null); window.scrollTo({ top: 0, behavior: "smooth" }) }
+  const nav = (p: PublicPage) => {
+    setPage(p)
+    setChat(null)
+    // Jangan reset trackerResult agar bisa kembali ke halaman lacak tanpa isi ulang
+    window.scrollTo({ top: 0, behavior: "smooth" })
+  }
+
+  const openChat = (r: ReportView) => {
+    setTrackerResult(r)
+    setChat(r)
+  }
 
   if (loginScreen && !role)
     return (
@@ -2058,13 +2225,18 @@ export default function Prototype() {
     <div className="public-app">
       <PublicHeader page={page} navigate={nav} startReport={() => setWizard(true)} login={() => setLoginScreen(true)} />
       {chat ? (
-        <PrivateChat report={chat} back={() => setChat(null)} />
+        <PrivateChat report={chat} back={() => {
+          setChat(null)
+          setPage("Lacak Laporan")
+        }} />
       ) : (
         <>
-          {page === "Beranda" && <PublicHome start={() => setWizard(true)} track={() => nav("Lacak Laporan")} info={() => nav("Informasi & Panduan")} />}
+          {page === "Beranda" && <PublicHome start={() => setWizard(true)} track={() => nav("Lacak Laporan")} info={() => nav("Informasi & Panduan")} psikolog={() => nav("Pendampingan Psikologis")} hukum={() => nav("Bantuan Hukum")} />}
           {page === "Informasi & Panduan" && <Information />}
-          {page === "Lacak Laporan" && <Tracker openChat={setChat} />}
+          {page === "Lacak Laporan" && <Tracker openChat={openChat} initialResult={trackerResult} onEmailFound={setTrackerEmail} />}
           {page === "Pusat Bantuan" && <HelpCenter />}
+          {page === "Pendampingan Psikologis" && <PendampinganPsikologisPage back={() => nav("Beranda")} />}
+          {page === "Bantuan Hukum" && <BantuanHukumPage back={() => nav("Beranda")} />}
         </>
       )}
       <Footer />

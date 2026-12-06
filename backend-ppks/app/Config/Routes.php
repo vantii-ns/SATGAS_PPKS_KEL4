@@ -34,7 +34,7 @@ $routes->group('api/v1', ['namespace' => 'App\Controllers\Api'], static function
     $routes->post('laporan/lacak/(:segment)/pesan', 'V1\ChatController::kirimPesanPublik/$1');
 
     // ============================================================
-    // TERAUTENTIKASI — Auth filter diterapkan per route
+    // TERAUTENTIKASI â€” Auth filter diterapkan per route
     // ============================================================
 
     // ---- Laporan: daftar & detail (admin + pendamping) ----

@@ -586,7 +586,7 @@
 .internal-chat>aside strong,.internal-chat>aside span{display:block}
 .internal-chat>aside strong{font-size:10px}
 .internal-chat>aside span{font-size:9px;color:var(--text);margin-top:3px}
-.internal-chat>section{display:grid;grid-template-rows:65px 1fr 65px;min-width:0}
+.internal-chat>section{display:grid;grid-template-rows:65px auto 1fr 65px;min-width:0;min-height:0;overflow:hidden}
 .internal-chat>section>header{border-bottom:1px solid var(--border);padding:13px 18px}
 .internal-chat header span{font-size:8px;color:var(--text)}
 .internal-chat header h2{font:700 13px Manrope;margin-top:3px}
