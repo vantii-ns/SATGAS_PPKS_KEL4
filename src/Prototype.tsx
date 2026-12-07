@@ -379,6 +379,7 @@ function PrivateChat({ report, back }: { report: ReportView; back: () => void })
     [loading, setLoading] = useState(false),
     [loadingMessages, setLoadingMessages] = useState(true),
     [apiError, setApiError] = useState("")
+  const bodyRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     let active = true
@@ -402,6 +403,10 @@ function PrivateChat({ report, back }: { report: ReportView; back: () => void })
       .finally(() => { if (active) setLoadingMessages(false) })
     return () => { active = false }
   }, [report.id, report.data.phone])
+
+  useEffect(() => {
+    if (bodyRef.current) bodyRef.current.scrollTop = bodyRef.current.scrollHeight
+  }, [messages])
 
   const send = async (e: FormEvent) => {
     e.preventDefault()
@@ -430,7 +435,7 @@ function PrivateChat({ report, back }: { report: ReportView; back: () => void })
           <div><span>CHAT PRIVAT · {report.id}</span><h2>{report.id}</h2></div>
           <b><i /> Akses terverifikasi</b>
         </header>
-        <div className="public-chat-body">
+        <div ref={bodyRef} className="public-chat-body">
           {loadingMessages && <Empty title="Memuat pesan" text="Mengambil percakapan dari server." />}
           {!loadingMessages && !apiError && messages.length === 0 && <Empty title="Belum ada pesan" text="Pesan yang dikirim akan muncul di sini." />}
           {messages.map((m, i) => (
@@ -502,7 +507,7 @@ function HelpCenter() {
 // ─────────────────────────────────────────────
 // Staff Login
 // ─────────────────────────────────────────────
-function StaffLogin({ enter, close }: { enter: (r: Role, info: PetugasInfo) => void; close: () => void }) {
+function StaffLogin({ enter, close, sessionChanged }: { enter: (r: Role, info: PetugasInfo) => void; close: () => void; sessionChanged: boolean }) {
   const [show, setShow] = useState(false),
     [loading, setLoading] = useState<Role | "login" | null>(null),
     [error, setError] = useState(""),
@@ -536,6 +541,7 @@ function StaffLogin({ enter, close }: { enter: (r: Role, info: PetugasInfo) => v
         <div className="auth-tag">LOGIN PETUGAS</div>
         <h1>Masuk ke ruang kerja</h1>
         <p>Masuk dengan kata sandi akun petugas. Jika belum memilikinya, minta admin mengatur ulang.</p>
+        {sessionChanged && <Alert kind="error">Sesi petugas berubah di tab lain. Silakan masuk kembali.</Alert>}
         <label>USERNAME ATAU EMAIL<input value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Username atau email petugas" disabled={!!loading} /></label>
         <label>PASSWORD
           <div>
@@ -881,6 +887,8 @@ function ReportDetail({ role, report, update, back }: {
   const [pendampingError, setPendampingError] = useState("")
   const [loadingAction, setLoadingAction] = useState(false)
   const [downloadingAttachmentId, setDownloadingAttachmentId] = useState<number | null>(null)
+  const [previewingAttachmentId, setPreviewingAttachmentId] = useState<number | null>(null)
+  const [preview, setPreview] = useState<{ url: string; name: string; mime: string } | null>(null)
   const [detail, setDetail] = useState<Api.LaporanDetail | null>(null)
   const [detailError, setDetailError] = useState("")
 
@@ -901,6 +909,12 @@ function ReportDetail({ role, report, update, back }: {
       })
     return () => { active = false }
   }, [report.idLaporan])
+
+  useEffect(() => {
+    return () => {
+      if (preview?.url) URL.revokeObjectURL(preview.url)
+    }
+  }, [preview])
 
   useEffect(() => {
     const bidang: "psikolog" | "hukum" = referralType === "Psikolog" ? "psikolog" : "hukum"
@@ -952,6 +966,29 @@ function ReportDetail({ role, report, update, back }: {
     } finally {
       setDownloadingAttachmentId(null)
     }
+  }
+
+  const handlePreviewAttachment = async (attachment: Api.LampiranItem) => {
+    setPreviewingAttachmentId(attachment.id_lampiran)
+    try {
+      const blob = await Api.downloadLampiran(attachment.id_lampiran)
+      if (preview?.url) URL.revokeObjectURL(preview.url)
+      setPreview({
+        url: URL.createObjectURL(blob),
+        name: attachment.nama_file_asli,
+        mime: attachment.tipe_mime,
+      })
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Gagal membuka lampiran.")
+      setNoticeKind("error")
+    } finally {
+      setPreviewingAttachmentId(null)
+    }
+  }
+
+  const closePreview = () => {
+    if (preview?.url) URL.revokeObjectURL(preview.url)
+    setPreview(null)
   }
 
   const handleVerifikasi = async () => {
@@ -1068,13 +1105,22 @@ function ReportDetail({ role, report, update, back }: {
                     {detail.lampiran.map((attachment) => (
                       <div className="attachment-row" key={attachment.id_lampiran}>
                         <span>{attachment.nama_file_asli}</span>
-                        <Button
-                          kind="outline"
-                          disabled={downloadingAttachmentId !== null}
-                          onClick={() => handleDownloadAttachment(attachment)}
-                        >
-                          {downloadingAttachmentId === attachment.id_lampiran ? "Mengunduh..." : "Unduh"}
-                        </Button>
+                        <div className="attachment-actions">
+                          <Button
+                            kind="outline"
+                            disabled={previewingAttachmentId !== null || downloadingAttachmentId !== null}
+                            onClick={() => handlePreviewAttachment(attachment)}
+                          >
+                            {previewingAttachmentId === attachment.id_lampiran ? "Membuka..." : "Lihat"}
+                          </Button>
+                          <Button
+                            kind="outline"
+                            disabled={downloadingAttachmentId !== null || previewingAttachmentId !== null}
+                            onClick={() => handleDownloadAttachment(attachment)}
+                          >
+                            {downloadingAttachmentId === attachment.id_lampiran ? "Mengunduh..." : "Unduh"}
+                          </Button>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -1156,6 +1202,36 @@ function ReportDetail({ role, report, update, back }: {
           </section>
         </aside>
       </div>
+      {preview && (
+        <div className="attachment-modal-backdrop" role="presentation" onClick={closePreview}>
+          <div className="attachment-modal" role="dialog" aria-modal="true" aria-label={preview.name} onClick={(event) => event.stopPropagation()}>
+            <div className="attachment-modal-header">
+              <strong>{preview.name}</strong>
+              <button type="button" className="attachment-modal-close" onClick={closePreview} aria-label="Tutup">×</button>
+            </div>
+            <div className="attachment-modal-body">
+              {preview.mime.startsWith("image/") && (
+                <img src={preview.url} alt={preview.name} />
+              )}
+              {preview.mime === "application/pdf" && (
+                <iframe src={preview.url} title={preview.name} />
+              )}
+              {preview.mime.startsWith("audio/") && (
+                <audio controls src={preview.url}>Browser tidak mendukung pemutar audio.</audio>
+              )}
+              {preview.mime.startsWith("video/") && (
+                <video controls src={preview.url}>Browser tidak mendukung pemutar video.</video>
+              )}
+              {!preview.mime.startsWith("image/")
+                && preview.mime !== "application/pdf"
+                && !preview.mime.startsWith("audio/")
+                && !preview.mime.startsWith("video/") && (
+                  <p>Pratinjau tidak tersedia untuk tipe file ini. Gunakan tombol Unduh.</p>
+                )}
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   )
 }
@@ -1540,7 +1616,7 @@ function InternalChat({ initialId = "" }: { initialId?: string }) {
           </header>
           <label className="chat-search" style={{ padding: "0 1rem" }}><Icon name="search" size={15} /><input value={pesanSearch} onChange={(e) => setPesanSearch(e.target.value)} placeholder="Cari isi pesan..." /></label>
           {chatError && <div className="form-alert error" style={{ margin: "8px 12px" }}><Icon name="help" size={14} /> {chatError}</div>}
-          <div ref={bodyRef} style={{ flex: 1, background: "#f7f9f7", padding: "16px", overflowY: "auto", display: "flex", flexDirection: "column", gap: 8 }}>
+          <div ref={bodyRef} className="internal-chat-messages">
             {apiPesan.map((m) => (
               <div className={`message ${m.peran_pengirim !== "pelapor" ? "mine" : ""}`} key={m.id_pesan}>
                 <small className="msg-sender">{m.nama_tampilan_pengirim}</small>
@@ -2001,15 +2077,31 @@ export default function Prototype() {
     [loginScreen, setLoginScreen] = useState(false),
     [role, setRole] = useState<Role | null>(null),
     [petugas, setPetugas] = useState<PetugasInfo | null>(null),
-    [chat, setChat] = useState<ReportView | null>(null)
+    [chat, setChat] = useState<ReportView | null>(null),
+    [sessionChanged, setSessionChanged] = useState(false)
 
   const nav = (p: PublicPage) => { setPage(p); setChat(null); window.scrollTo({ top: 0, behavior: "smooth" }) }
+
+  useEffect(() => {
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key !== "ppks_token") return
+      setRole(null)
+      setPetugas(null)
+      setChat(null)
+      setLoginScreen(true)
+      setSessionChanged(true)
+    }
+
+    window.addEventListener("storage", handleStorage)
+    return () => window.removeEventListener("storage", handleStorage)
+  }, [])
 
   if (loginScreen && !role)
     return (
       <StaffLogin
-        close={() => setLoginScreen(false)}
-        enter={(r, info) => { setRole(r); setPetugas(info); setLoginScreen(false) }}
+        close={() => { setLoginScreen(false); setSessionChanged(false) }}
+        sessionChanged={sessionChanged}
+        enter={(r, info) => { setRole(r); setPetugas(info); setLoginScreen(false); setSessionChanged(false) }}
       />
     )
 

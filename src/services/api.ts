@@ -248,7 +248,7 @@ export interface PesanPublikItem {
   created_at: string
 }
 
-/** Ambil riwayat pesan ruang admin_pelapor — tanpa login. */
+/** Ambil riwayat semua ruang chat terkait laporan — tanpa login. */
 export async function getPesanPublik(
   nomorTiket: string,
   noHp: string,

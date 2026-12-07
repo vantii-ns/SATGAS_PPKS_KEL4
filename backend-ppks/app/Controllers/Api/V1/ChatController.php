@@ -37,17 +37,24 @@ class ChatController extends ResourceController
         $onlyUnread  = $this->request->getGet('unread') === '1';
 
         $db = \Config\Database::connect();
+        $unreadRoomFilter = $role === 'admin'
+            ? 'p.id_laporan = rc.id_laporan'
+            : 'p.id_laporan = rc.id_laporan AND (p.id_ruang = rc.id_ruang OR pr.jenis_ruang = "admin_pelapor")';
 
         $builder = $db->table('ruang_chat rc')
             ->select('rc.id_ruang, rc.id_laporan, rc.jenis_ruang, rc.status_ruang, rc.updated_at,
                       l.nomor_tiket, l.status_laporan,
                       (SELECT COUNT(*) FROM pesan_chat_privat p
-                       WHERE p.id_ruang = rc.id_ruang AND p.is_read = 0
+                       JOIN ruang_chat pr ON pr.id_ruang = p.id_ruang
+                       WHERE ' . $unreadRoomFilter . '
+                       AND p.is_read = 0
                        AND p.peran_pengirim NOT IN ("admin","pendamping")) AS unread_count')
             ->join('laporan l', 'l.id_laporan = rc.id_laporan')
             ->where('rc.status_ruang', 'aktif');
 
-        if ($role === 'pendamping') {
+        if ($role === 'admin') {
+            $builder->where('rc.jenis_ruang', 'admin_pelapor');
+        } else {
             $builder->join('distribusi_rujukan dr',
                 'dr.id_laporan = rc.id_laporan AND dr.id_petugas_tujuan = ' . $idPetugas)
                 ->whereIn('rc.jenis_ruang', ['pendamping_psikolog', 'pendamping_hukum']);
@@ -91,10 +98,25 @@ class ChatController extends ResourceController
         $search = $this->request->getGet('search');
 
         $pesanModel = new PesanChatModel();
-        $pesan = $pesanModel->getPesan((int) $idRuang, $search ?: null);
+        $idRuangPesan = [(int) $idRuang];
+        if ($petugas['role'] === 'admin') {
+            $idRuangPesan = $ruangModel->getIdsByLaporan((int) $ruang['id_laporan']);
+        } elseif ($ruang['jenis_ruang'] !== 'admin_pelapor') {
+            $idRuangAdmin = (new RuangChatModel())
+                ->where('id_laporan', $ruang['id_laporan'])
+                ->where('jenis_ruang', 'admin_pelapor')
+                ->first();
+
+            if ($idRuangAdmin) {
+                $idRuangPesan[] = (int) $idRuangAdmin['id_ruang'];
+            }
+        }
+        $idRuangPesan = array_values(array_unique($idRuangPesan));
+
+        $pesan = $pesanModel->getPesanDiRuang($idRuangPesan, $search ?: null);
 
         // Tandai pesan masuk sudah dibaca
-        $pesanModel->tandaiDibaca((int) $idRuang, $petugas['role']);
+        $pesanModel->tandaiDibacaDiRuang($idRuangPesan, $petugas['role']);
 
         return $this->respond([
             'status'   => 'success',
@@ -144,6 +166,16 @@ class ChatController extends ResourceController
 
         // Update timestamp ruang agar muncul di atas daftar
         $ruangModel->update((int) $idRuang, ['updated_at' => date('Y-m-d H:i:s')]);
+        if ($petugas['role'] === 'pendamping' && $ruang['jenis_ruang'] !== 'admin_pelapor') {
+            $ruangAdmin = $ruangModel
+                ->where('id_laporan', $ruang['id_laporan'])
+                ->where('jenis_ruang', 'admin_pelapor')
+                ->first();
+
+            if ($ruangAdmin) {
+                $ruangModel->update((int) $ruangAdmin['id_ruang'], ['updated_at' => date('Y-m-d H:i:s')]);
+            }
+        }
 
         return $this->respondCreated([
             'status'  => 'success',
@@ -224,10 +256,11 @@ class ChatController extends ResourceController
         }
 
         $pesanModel = new PesanChatModel();
-        $pesan = $pesanModel->getPesan($ctx['id_ruang']);
+        $ruangIds = (new RuangChatModel())->getIdsByLaporan($ctx['id_laporan']);
+        $pesan = $pesanModel->getPesanDiRuang($ruangIds);
 
         // Tandai pesan petugas sudah dibaca oleh pelapor
-        $pesanModel->tandaiDibaca($ctx['id_ruang'], 'pelapor');
+        $pesanModel->tandaiDibacaDiRuang($ruangIds, 'pelapor');
 
         return $this->respond([
             'status'   => 'success',
