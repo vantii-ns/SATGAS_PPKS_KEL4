@@ -55,13 +55,13 @@ class Filters extends BaseFilters
      */
     public array $required = [
         'before' => [
-            'forcehttps', // Force Global Secure Requests
-            'pagecache',  // Web Page Caching
+            // 'forcehttps', // tidak perlu untuk development lokal
+            'pagecache',
         ],
         'after' => [
-            'pagecache',   // Web Page Caching
-            'performance', // Performance Metrics
-            'toolbar',     // Debug Toolbar
+            'pagecache',
+            'performance',
+            // 'toolbar',   // dinonaktifkan â€” menyebabkan error pada JSON API response
         ],
     ];
 
@@ -81,6 +81,7 @@ class Filters extends BaseFilters
         // 'csrf',
     ],
     'after' => [
+        // 'toolbar',    // dinonaktifkan — menyebabkan error pada API JSON response
         'cors',
         // 'honeypot',
         // 'secureheaders',

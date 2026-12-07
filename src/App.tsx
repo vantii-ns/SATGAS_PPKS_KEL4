@@ -348,10 +348,19 @@ export function Information() {
   )
 }
 
+// ─── Fungsi warna risiko berdasarkan kategori_zona ────────────────
+function risikoFromKategori(kategori: string): "merah" | "kuning" | "hijau" {
+  const k = kategori.toLowerCase()
+  if (k.includes("parkir") || k.includes("penunjang") || k.includes("luar") || k.includes("publik")) return "kuning"
+  if (k.includes("rawan") || k.includes("risiko")) return "merah"
+  return "hijau"
+}
+
 export function SafeMap() {
   const [locations, setLocations] = useState<LokasiKampus[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
+  const [selected, setSelected] = useState<LokasiKampus | null>(null)
 
   useEffect(() => {
     let active = true
@@ -362,31 +371,123 @@ export function SafeMap() {
     return () => { active = false }
   }, [])
 
+  // Posisi pin relatif di peta ilustrasi (% dari lebar/tinggi container)
+  const pinPositions: Record<number, { top: string; left: string }> = {
+    1: { top: "22%", left: "62%" },
+    2: { top: "38%", left: "45%" },
+    3: { top: "58%", left: "28%" },
+    4: { top: "30%", left: "78%" },
+    5: { top: "68%", left: "55%" },
+  }
+
+  const warnaCss = {
+    merah:  { dot: "#b95d59", bg: "#fdf0f0", border: "#e8c5c3", text: "#8b3835" },
+    kuning: { dot: "#d39c45", bg: "#fdf7ea", border: "#eed9a8", text: "#8b6a1f" },
+    hijau:  { dot: "#4c9a79", bg: "#edf6f2", border: "#c0ddd0", text: "#1a6045" },
+  }
+
   return (
     <main className="internal-content">
-      <div className="data-label">LOKASI MASTER DARI DATABASE</div>
-      <section className="internal-card">
-        <div className="card-heading">
-          <div><span>LOKASI KAMPUS</span><h2>Area yang tersedia untuk pelaporan</h2></div>
-        </div>
-        <p className="integration-note">
-          Daftar lokasi ini berasal dari data master. Peringkat risiko atau area aman tidak ditampilkan karena agregasi laporan belum tersedia.
-        </p>
-        {loading && <p>Memuat daftar lokasi kampus...</p>}
-        {error && <p className="form-alert error" role="alert">{error}</p>}
-        {!loading && !error && locations.length === 0 && <p>Belum ada lokasi kampus terdaftar.</p>}
-        {!loading && !error && locations.length > 0 && (
-          <div className="compact-list" style={{ marginTop: 12 }}>
-            {locations.map((location) => (
-              <article key={location.id_lokasi} style={{ padding: "12px 14px", borderBottom: "1px solid var(--border)" }}>
-                <strong>{location.nama_area}</strong>
-                <p style={{ margin: "4px 0", color: "var(--text)" }}>{location.kampus} · {location.kategori_zona}</p>
-                {location.keterangan_zona && <small>{location.keterangan_zona}</small>}
-              </article>
-            ))}
+      <div className="data-label">LOKASI KAMPUS UINSA — DATA DARI DATABASE</div>
+
+      {/* Legenda */}
+      <div style={{ display: "flex", gap: 16, marginBottom: 14, flexWrap: "wrap" }}>
+        {(["merah", "kuning", "hijau"] as const).map((w) => (
+          <div key={w} style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 12 }}>
+            <span style={{ width: 12, height: 12, borderRadius: "50%", background: warnaCss[w].dot, flexShrink: 0 }} />
+            <span style={{ color: "var(--heading)" }}>
+              {w === "merah" ? "Rawan kejadian" : w === "kuning" ? "Jarang, perlu waspada" : "Relatif aman"}
+            </span>
           </div>
+        ))}
+      </div>
+
+      {/* Peta ilustrasi */}
+      <div style={{ position: "relative", borderRadius: 14, overflow: "hidden", border: "1px solid var(--border)", background: "#dfe9e3", minHeight: 360, marginBottom: 16 }}>
+        {/* Latar belakang peta */}
+        <div style={{ position: "absolute", inset: 0, backgroundImage: "linear-gradient(30deg,rgba(255,255,255,.18) 12%,transparent 12.5%,transparent 87%,rgba(255,255,255,.18) 87.5%),linear-gradient(150deg,rgba(255,255,255,.18) 12%,transparent 12.5%,transparent 87%,rgba(255,255,255,.18) 87.5%)", backgroundSize: "60px 100px" }} />
+        {/* Jalan */}
+        <div style={{ position: "absolute", width: "140%", height: 42, top: "44%", left: "-20%", transform: "rotate(-7deg)", background: "#f7f8f5", boxShadow: "0 0 0 1px rgba(173,191,181,.3)" }} />
+        <div style={{ position: "absolute", height: "140%", width: 38, left: "50%", top: "-20%", transform: "rotate(18deg)", background: "#f7f8f5", boxShadow: "0 0 0 1px rgba(173,191,181,.3)" }} />
+        {/* Label kampus */}
+        <div style={{ position: "absolute", top: 12, left: 14, background: "rgba(255,255,255,.85)", borderRadius: 6, padding: "5px 10px", fontSize: 10, fontWeight: 800, color: "#637b70", display: "flex", alignItems: "center", gap: 6 }}>
+          <Icon name="map" size={13} /> KAMPUS UINSA WONOCOLO
+        </div>
+        {/* Pin lokasi */}
+        {loading && (
+          <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", color: "var(--text)", fontSize: 13 }}>Memuat lokasi...</div>
         )}
-      </section>
+        {!loading && locations.map((loc) => {
+          const pos = pinPositions[loc.id_lokasi] ?? { top: `${20 + (loc.id_lokasi * 15) % 60}%`, left: `${25 + (loc.id_lokasi * 20) % 50}%` }
+          const risiko = risikoFromKategori(loc.kategori_zona ?? "")
+          const warna = warnaCss[risiko]
+          const isSelected = selected?.id_lokasi === loc.id_lokasi
+          return (
+            <button
+              key={loc.id_lokasi}
+              onClick={() => setSelected(isSelected ? null : loc)}
+              style={{ position: "absolute", top: pos.top, left: pos.left, transform: "translate(-50%, -100%)", border: "none", background: "none", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", zIndex: isSelected ? 10 : 5 }}
+              title={loc.nama_area}
+            >
+              {/* Jarum pin */}
+              <div style={{ width: isSelected ? 22 : 18, height: isSelected ? 22 : 18, borderRadius: "50% 50% 50% 0", transform: "rotate(-45deg)", background: warna.dot, border: `3px solid #fff`, boxShadow: `0 3px 8px ${warna.dot}66`, transition: ".2s" }} />
+              {/* Label */}
+              <div style={{ background: "#fff", borderRadius: 5, padding: "3px 7px", fontSize: 9, fontWeight: 700, color: warna.text, boxShadow: "0 2px 8px rgba(0,0,0,.12)", marginTop: 3, whiteSpace: "nowrap", maxWidth: 100, overflow: "hidden", textOverflow: "ellipsis" }}>
+                {loc.nama_area}
+              </div>
+            </button>
+          )
+        })}
+        {/* Popup detail */}
+        {selected && (() => {
+          const risiko = risikoFromKategori(selected.kategori_zona ?? "")
+          const warna = warnaCss[risiko]
+          return (
+            <div style={{ position: "absolute", right: 16, bottom: 16, width: 240, background: "#fff", borderRadius: 12, padding: 16, boxShadow: "0 12px 32px rgba(0,0,0,.18)", zIndex: 20 }}>
+              <button onClick={() => setSelected(null)} style={{ position: "absolute", right: 8, top: 8, border: "none", background: "none", color: "#899690", cursor: "pointer", fontSize: 16 }}>×</button>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+                <span style={{ width: 11, height: 11, borderRadius: "50%", background: warna.dot, flexShrink: 0 }} />
+                <small style={{ fontSize: 9, fontWeight: 800, letterSpacing: ".1em", color: warna.text, textTransform: "uppercase" }}>
+                  {risiko === "merah" ? "Rawan Kejadian" : risiko === "kuning" ? "Perlu Waspada" : "Relatif Aman"}
+                </small>
+              </div>
+              <strong style={{ fontFamily: "Manrope", fontSize: 13, display: "block" }}>{selected.nama_area}</strong>
+              <p style={{ fontSize: 10, color: "var(--text)", margin: "5px 0 0" }}>{selected.kategori_zona}</p>
+              {selected.keterangan_zona && <p style={{ fontSize: 9, color: "var(--text)", marginTop: 4 }}>{selected.keterangan_zona}</p>}
+              <div style={{ marginTop: 10, background: warna.bg, border: `1px solid ${warna.border}`, borderRadius: 7, padding: "8px 10px", fontSize: 9, color: warna.text }}>
+                {risiko === "merah" && "⚠ Area ini memiliki riwayat kejadian. Hindari berada sendirian."}
+                {risiko === "kuning" && "☀ Area ini jarang terjadi kejadian namun tetap perlu kewaspadaan."}
+                {risiko === "hijau" && "✓ Area ini relatif aman. Tetap jaga kewaspadaan."}
+              </div>
+            </div>
+          )
+        })()}
+      </div>
+
+      {/* Daftar kartu lokasi */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(220px,1fr))", gap: 10 }}>
+        {error && <p className="form-alert error">{error}</p>}
+        {!loading && locations.map((loc) => {
+          const risiko = risikoFromKategori(loc.kategori_zona ?? "")
+          const warna = warnaCss[risiko]
+          return (
+            <button
+              key={loc.id_lokasi}
+              onClick={() => setSelected(selected?.id_lokasi === loc.id_lokasi ? null : loc)}
+              style={{ background: selected?.id_lokasi === loc.id_lokasi ? warna.bg : "#fff", border: `1px solid ${selected?.id_lokasi === loc.id_lokasi ? warna.border : "var(--border)"}`, borderRadius: 11, padding: "13px 15px", textAlign: "left", cursor: "pointer", transition: ".2s" }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 5 }}>
+                <span style={{ width: 10, height: 10, borderRadius: "50%", background: warna.dot, flexShrink: 0 }} />
+                <strong style={{ fontSize: 11, fontFamily: "Manrope" }}>{loc.nama_area}</strong>
+              </div>
+              <p style={{ fontSize: 9, color: warna.text, margin: 0 }}>
+                {risiko === "merah" ? "Rawan kejadian" : risiko === "kuning" ? "Perlu waspada" : "Relatif aman"}
+                {loc.kategori_zona ? ` · ${loc.kategori_zona}` : ""}
+              </p>
+            </button>
+          )
+        })}
+      </div>
     </main>
   )
 }
@@ -508,10 +609,10 @@ export function ReportWizard({
     if (step === 3 && data.story.trim().length < 10)
       next.story = "Kronologi minimal 10 karakter agar laporan dapat ditinjau."
     if (step === 4) {
-      if (!/^[0-9+][0-9\s-]{8,14}$/.test(data.phone.trim()))
-        next.phone = "Masukkan nomor handphone yang valid (9–15 digit)."
+      if (data.phone.trim() && !/^[0-9+][0-9\s-]{8,14}$/.test(data.phone.trim()))
+        next.phone = "Nomor handphone tidak valid jika diisi (9–15 digit)."
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim()))
-        next.email = "Masukkan alamat email yang valid."
+        next.email = "Email wajib diisi dan harus berformat valid."
       if (!data.agree) next.agree = "Persetujuan diperlukan untuk melanjutkan."
       if (data.files.length > 3) next.files = "Lampiran maksimal 3 file."
       if (data.files.some((file) => file.size > 10 * 1024 * 1024)) next.files = "Ukuran setiap lampiran maksimal 10 MB."
@@ -574,7 +675,7 @@ export function ReportWizard({
       jenis_kelamin: mapGender(data.reporterGender),
       nama_pelapor: data.reporterName || undefined,
       email_pelapor: data.email,
-      no_hp_pelapor: data.phone,
+      no_hp_pelapor: data.phone.trim() || undefined,
       id_jenis_kejadian: jenisKejadian.id_jenis_kejadian,
       tanggal_kejadian: data.date,
       perkiraan_waktu: data.time || undefined,
@@ -1035,16 +1136,16 @@ function StepFour({
   return (
     <div className="evidence">
       <label className="contact">
-        NOMOR HANDPHONE <b>WAJIB</b>
+        NOMOR HANDPHONE <span className="optional-label">OPSIONAL</span>
         <input
           value={data.phone}
           onChange={(e) => set("phone", e.target.value)}
-          placeholder="Contoh: 081234567890"
+          placeholder="Contoh: 081234567890 (opsional)"
         />
         {errors?.phone && <small className="field-error">{errors.phone}</small>}
       </label>
       <label className="contact">
-        EMAIL <b>WAJIB · NOTIFIKASI OTOMATIS BELUM AKTIF</b>
+        EMAIL <b>WAJIB</b>
         <input
           type="email"
           value={data.email}

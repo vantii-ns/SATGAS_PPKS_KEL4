@@ -11,13 +11,13 @@ use Config\Services;
 /**
  * ChatController
  *
- * GET  /api/v1/chat/ruang                               – daftar ruang chat (admin/pendamping)
- * GET  /api/v1/chat/ruang/{id_ruang}/pesan              – riwayat pesan (admin/pendamping)
- * POST /api/v1/chat/ruang/{id_ruang}/pesan              – kirim pesan baru (admin/pendamping)
+ * GET  /api/v1/chat/ruang                               ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“ daftar ruang chat (admin/pendamping)
+ * GET  /api/v1/chat/ruang/{id_ruang}/pesan              ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“ riwayat pesan (admin/pendamping)
+ * POST /api/v1/chat/ruang/{id_ruang}/pesan              ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“ kirim pesan baru (admin/pendamping)
  *
- * PUBLIC – diverifikasi tiket + no HP (header X-Kode-Akses):
- * GET  /api/v1/laporan/lacak/{nomor_tiket}/pesan        – riwayat pesan pelapor
- * POST /api/v1/laporan/lacak/{nomor_tiket}/pesan        – kirim pesan dari pelapor
+ * PUBLIC ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“ diverifikasi tiket + no HP (header X-Kode-Akses):
+ * GET  /api/v1/laporan/lacak/{nomor_tiket}/pesan        ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“ riwayat pesan pelapor
+ * POST /api/v1/laporan/lacak/{nomor_tiket}/pesan        ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“ kirim pesan dari pelapor
  */
 class ChatController extends ResourceController
 {
@@ -209,28 +209,22 @@ class ChatController extends ResourceController
     // Helper publik: verifikasi tiket + no HP, kembalikan id_laporan & id_ruang
     // Dipakai oleh pesanPublik() dan kirimPesanPublik()
     // ----------------------------------------------------------------
+    // ----------------------------------------------------------------
     private function verifikasiTiketNoHp(string $nomorTiket): array|false
     {
-        $noHpInput = $this->request->getHeaderLine('X-Kode-Akses')
-            ?: $this->request->getGet('no_hp');
-
-        if (! $noHpInput) return false;
-
+        // Verifikasi menggunakan email (email wajib, HP opsional)
+        $emailInput = trim($this->request->getHeaderLine('X-Kode-Akses')
+            ?: $this->request->getGet('email') ?? '');
+        if (! $emailInput) return false;
         helper('enkripsi');
-
         $laporanModel = new LaporanModel();
         $laporan = $laporanModel
-            ->select('id_laporan, nomor_tiket, no_hp_pelapor')
+            ->select('id_laporan, nomor_tiket, email_pelapor')
             ->where('nomor_tiket', $nomorTiket)
             ->first();
-
         if (! $laporan) return false;
-
-        $noHpBersih      = preg_replace('/\D/', '', $noHpInput);
-        $tersimpanBersih = preg_replace('/\D/', '', dekripsi_field($laporan['no_hp_pelapor']));
-
-        if ($noHpBersih !== $tersimpanBersih) return false;
-
+        $emailTersimpan = strtolower(trim(dekripsi_field($laporan['email_pelapor'] ?? '')));
+        if (strtolower(trim($emailInput)) !== $emailTersimpan) return false;
         // Ambil ruang admin_pelapor untuk laporan ini
         $ruangModel = new RuangChatModel();
         $ruang = $ruangModel
@@ -301,11 +295,59 @@ class ChatController extends ResourceController
         ]);
 
         $ruangModel = new RuangChatModel();
-        $ruangModel->update($ctx['id_ruang'], ['updated_at' => date('Y-m-d H:i:s')]);
+        // updated_at dikelola otomatis oleh MySQL (ON UPDATE CURRENT_TIMESTAMP)
 
         return $this->respondCreated([
             'status'  => 'success',
             'message' => 'Pesan terkirim.',
+        ]);
+    }
+
+    // ----------------------------------------------------------------
+    // GET /api/v1/laporan/lacak/{nomor_tiket}/semua-pesan  (publik)
+    // Mengambil pesan dari SEMUA ruang aktif milik laporan (admin + pendamping)
+    // Header: X-Kode-Akses: <email_pelapor>
+    // ----------------------------------------------------------------
+    public function semuaPesanPublik(string $nomorTiket)
+    {
+        $ctx = $this->verifikasiTiketNoHp($nomorTiket);
+        if ($ctx === false) {
+            return $this->failUnauthorized('Verifikasi gagal.');
+        }
+
+        // Ambil semua ruang aktif milik laporan ini
+        $ruangModel = new RuangChatModel();
+        $semuaRuang = $ruangModel
+            ->where('id_laporan', $ctx['id_laporan'])
+            ->where('status_ruang', 'aktif')
+            ->findAll();
+
+        $pesanModel = new PesanChatModel();
+        $semuaPesan = [];
+
+        foreach ($semuaRuang as $ruang) {
+            $pesan = $pesanModel->getPesan((int) $ruang['id_ruang']);
+            foreach ($pesan as $p) {
+                // Tambahkan label ruang agar pelapor tahu dari mana pesan berasal
+                $p['label_ruang'] = $ruang['jenis_ruang'] === 'admin_pelapor'
+                    ? 'Admin PPKS'
+                    : ($ruang['jenis_ruang'] === 'pendamping_psikolog' ? 'Pendamping Psikolog' : 'Pendamping Hukum');
+                $semuaPesan[] = $p;
+            }
+        }
+
+        // Urutkan berdasarkan created_at
+        usort($semuaPesan, fn($a, $b) => strtotime($a['created_at']) - strtotime($b['created_at']));
+
+        // Tandai semua pesan sebagai dibaca oleh pelapor
+        foreach ($semuaRuang as $ruang) {
+            $pesanModel->tandaiDibaca((int) $ruang['id_ruang'], 'pelapor');
+        }
+
+        return $this->respond([
+            'status' => 'success',
+            'total'  => count($semuaPesan),
+            'pesan'  => $semuaPesan,
         ]);
     }
 }

@@ -9,14 +9,14 @@ use CodeIgniter\Model;
  *
  * Tabel: pesan_chat_privat
  * PK   : id_pesan
- * FK   : id_ruang → ruang_chat, id_laporan, id_petugas_pengirim
+ * FK   : id_ruang â†’ ruang_chat, id_laporan, id_petugas_pengirim
  */
 class PesanChatModel extends Model
 {
     protected $table         = 'pesan_chat_privat';
     protected $primaryKey    = 'id_pesan';
     protected $returnType    = 'array';
-    protected $useTimestamps  = true;
+    protected $useTimestamps  = false;
     protected $createdField   = 'created_at';
     protected $updatedField   = '';
 

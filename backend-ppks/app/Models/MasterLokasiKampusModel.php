@@ -9,6 +9,11 @@ use CodeIgniter\Model;
  *
  * Tabel: master_lokasi_kampus
  * PK   : id_lokasi
+ *
+ * Kolom aktual (tidak ada kolom 'kampus'):
+ *   id_lokasi, nama_area, kategori_zona,
+ *   koordinat_agregat_lat, koordinat_agregat_lng,
+ *   keterangan_zona, is_active
  */
 class MasterLokasiKampusModel extends Model
 {
@@ -18,7 +23,6 @@ class MasterLokasiKampusModel extends Model
     protected $useTimestamps  = false;
 
     protected $allowedFields = [
-        'kampus',
         'nama_area',
         'kategori_zona',
         'koordinat_agregat_lat',
@@ -30,9 +34,9 @@ class MasterLokasiKampusModel extends Model
     public function getAktif(): array
     {
         return $this
-            ->select('id_lokasi, kampus, nama_area, kategori_zona, koordinat_agregat_lat, koordinat_agregat_lng, keterangan_zona')
+            ->select('id_lokasi, nama_area, kategori_zona, koordinat_agregat_lat, koordinat_agregat_lng, keterangan_zona')
             ->where('is_active', 1)
-            ->orderBy('kampus', 'ASC')
+            ->orderBy('nama_area', 'ASC')
             ->findAll();
     }
 }

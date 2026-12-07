@@ -8,8 +8,9 @@ use CodeIgniter\Model;
  * LampiranBuktiModel
  *
  * Tabel: lampiran_bukti
- * PK   : id_lampiran
- * FK   : id_laporan
+ * Kolom aktual: id_lampiran, id_laporan, nama_file_asli,
+ *               nama_file_simpan, mime_type, ukuran_bytes,
+ *               path_relatif, created_at
  */
 class LampiranBuktiModel extends Model
 {
@@ -21,15 +22,17 @@ class LampiranBuktiModel extends Model
     protected $allowedFields = [
         'id_laporan',
         'nama_file_asli',
-        'file_path',
-        'tipe_mime',
+        'nama_file_simpan',
+        'mime_type',
         'ukuran_bytes',
-        'status_unggah',
-        'uploaded_at',
+        'path_relatif',
     ];
 
     public function getByLaporan(int $idLaporan): array
     {
-        return $this->where('id_laporan', $idLaporan)->findAll();
+        return $this
+            ->select('id_lampiran, nama_file_asli, mime_type, ukuran_bytes, path_relatif, created_at')
+            ->where('id_laporan', $idLaporan)
+            ->findAll();
     }
 }
