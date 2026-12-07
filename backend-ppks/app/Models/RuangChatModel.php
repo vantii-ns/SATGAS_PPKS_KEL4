@@ -30,6 +30,7 @@ class RuangChatModel extends Model
         'id_penugasan',
         'jenis_ruang',
         'status_ruang',
+        'updated_at',
     ];
 
     protected $validationRules = [
@@ -46,6 +47,14 @@ class RuangChatModel extends Model
     public function getByLaporan(int $idLaporan): array
     {
         return $this->where('id_laporan', $idLaporan)->findAll();
+    }
+
+    public function getIdsByLaporan(int $idLaporan): array
+    {
+        return array_map(
+            'intval',
+            $this->select('id_ruang')->where('id_laporan', $idLaporan)->findColumn('id_ruang') ?: []
+        );
     }
 
     public function getAktifByLaporan(int $idLaporan): array

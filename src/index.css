@@ -445,7 +445,8 @@
 .chat-shell>header h2{font:700 15px Manrope;margin-top:3px}
 .chat-shell>header b{font-size:10px;color:var(--green);display:flex;gap:6px;align-items:center}
 .chat-shell>header b i{width:7px;height:7px;border-radius:50%;background:var(--safe)}
-.public-chat-body{height:390px;background:#f7f9f7;padding:28px;display:flex;flex-direction:column;gap:10px}
+.public-chat-body{height:390px;overflow-y:auto;background:#f7f9f7;padding:28px;display:flex;flex-direction:column;gap:10px}
+.public-chat-body>.message{flex:0 0 auto}
 .help-grid{display:grid;grid-template-columns:340px 1fr;gap:18px}
 .guide-card{padding:27px}
 .guide-card>svg{color:var(--green)}
@@ -547,6 +548,16 @@
 .attachment-row,.contact-restricted{background:#f7f9f7;border-radius:8px;padding:10px;display:flex;gap:8px;align-items:center;font-size:10px}
 .attachment-row{justify-content:space-between;margin-bottom:7px;overflow-wrap:anywhere}
 .attachment-row .btn{flex:none}
+.attachment-actions{display:flex;gap:6px;flex:none}
+.attachment-actions .btn{margin:0}
+.attachment-modal-backdrop{position:fixed;inset:0;z-index:1000;background:rgba(15,35,29,.72);display:flex;align-items:center;justify-content:center;padding:24px}
+.attachment-modal{width:min(900px,96vw);height:min(760px,88vh);background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 18px 48px rgba(0,0,0,.28);display:flex;flex-direction:column}
+.attachment-modal-header{height:52px;padding:0 14px 0 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.attachment-modal-header strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.attachment-modal-close{width:34px;height:34px;border:0;border-radius:50%;background:#edf2ef;color:#34584a;font-size:24px;line-height:1;cursor:pointer}
+.attachment-modal-body{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#eef3f0;padding:12px}
+.attachment-modal-body img,.attachment-modal-body iframe,.attachment-modal-body video{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;border:0;border-radius:8px;background:#fff}
+.attachment-modal-body audio{width:min(620px,90%)}
 .detail-actions{display:flex;flex-direction:column;gap:12px}
 .detail-actions .internal-card{padding:16px}
 .detail-actions .btn{width:100%;margin-top:8px}
@@ -586,14 +597,16 @@
 .internal-chat>aside strong,.internal-chat>aside span{display:block}
 .internal-chat>aside strong{font-size:10px}
 .internal-chat>aside span{font-size:9px;color:var(--text);margin-top:3px}
-.internal-chat>section{display:grid;grid-template-rows:65px auto 1fr 65px;min-width:0;min-height:0;overflow:hidden}
-.internal-chat>section>header{border-bottom:1px solid var(--border);padding:13px 18px}
+.internal-chat>section{display:flex;flex-direction:column;min-width:0;min-height:0}
+.internal-chat>section>header{flex:0 0 65px;border-bottom:1px solid var(--border);padding:13px 18px}
 .internal-chat header span{font-size:8px;color:var(--text)}
 .internal-chat header h2{font:700 13px Manrope;margin-top:3px}
-.internal-chat>section>div{background:#f7f9f7;padding:20px}
-.internal-chat .message{float:right;clear:both}
+.internal-chat>section>.chat-search{flex:none}
+.internal-chat>section>.form-alert{flex:none}
+.internal-chat-messages{flex:1 1 auto;min-height:0;overflow-y:auto;background:#f7f9f7;padding:16px;display:flex;flex-direction:column;gap:8px}
+.internal-chat-messages>.message{flex:0 0 auto}
 .internal-chat .message small{display:block;font-size:7px;margin-top:5px}
-.internal-chat form{display:flex;gap:8px;padding:11px;border-top:1px solid var(--border)}
+.internal-chat form{flex:0 0 65px;display:flex;gap:8px;padding:11px;border-top:1px solid var(--border)}
 .internal-chat form input{flex:1;border:1px solid var(--border);border-radius:8px;padding:0 11px}
 .notes-form{max-width:680px}
 .notes-form h2{font:700 18px Manrope;margin:20px 0}
@@ -654,7 +667,7 @@
 .internal-sidebar .role-badge{justify-content:center;padding:10px;margin:20px 2px}
 .internal-sidebar nav button{justify-content:center;padding:0}
 .internal-logout{font-size:0}
-.internal-logout:after{content:"×";font-size:20px}
+.internal-logout:after{content:"Ã—";font-size:20px}
 .internal-workspace{margin-left:70px;width:calc(100% - 70px)}
 .internal-header{padding:0 18px}
 .internal-profile>div{display:none}
@@ -812,7 +825,7 @@ body.modal-open{overflow:hidden!important}
 
 
 /* ============================================================
-   Wizard footer � error server inline
+   Wizard footer ï¿½ error server inline
    ============================================================ */
 .wizard-footer{border-top:1px solid var(--border);display:flex;align-items:center;padding:0 47px;gap:12px}
 .wizard-footer>div{flex:1;min-width:0}

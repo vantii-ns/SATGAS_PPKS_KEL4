@@ -18,6 +18,7 @@ class PesanChatModel extends Model
     protected $returnType    = 'array';
     protected $useTimestamps  = false;
     protected $createdField   = 'created_at';
+    protected $updatedField   = '';
 
     protected $allowedFields = [
         'id_ruang',
@@ -41,17 +42,37 @@ class PesanChatModel extends Model
     // Ambil pesan dalam ruang, dengan search isi pesan opsional
     public function getPesan(int $idRuang, ?string $search = null, int $limit = 200): array
     {
-        $builder = $this->where('id_ruang', $idRuang);
+        return $this->getPesanDiRuang([$idRuang], $search, $limit);
+    }
+
+    public function getPesanDiRuang(array $idRuang, ?string $search = null, int $limit = 200): array
+    {
+        if ($idRuang === []) {
+            return [];
+        }
+
+        $builder = $this->whereIn('id_ruang', $idRuang);
         if ($search) {
             $builder = $builder->like('isi_pesan', $search);
         }
-        return $builder->orderBy('created_at', 'ASC')->findAll($limit);
+        return $builder->orderBy('created_at', 'ASC')
+            ->orderBy('id_pesan', 'ASC')
+            ->findAll($limit);
     }
 
     // Tandai semua pesan terkait sudah dibaca
     public function tandaiDibaca(int $idRuang, string $peranPembaca): bool
     {
-        return $this->where('id_ruang', $idRuang)
+        return $this->tandaiDibacaDiRuang([$idRuang], $peranPembaca);
+    }
+
+    public function tandaiDibacaDiRuang(array $idRuang, string $peranPembaca): bool
+    {
+        if ($idRuang === []) {
+            return false;
+        }
+
+        return $this->whereIn('id_ruang', $idRuang)
             ->where('peran_pengirim !=', $peranPembaca)
             ->where('is_read', 0)
             ->update(null, ['is_read' => 1]);

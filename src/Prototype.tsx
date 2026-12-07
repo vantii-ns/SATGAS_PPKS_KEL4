@@ -9,9 +9,9 @@ import {
 } from "./App"
 import * as Api from "./services/api"
 
-// ─────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 // Types
-// ─────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 type PublicPage = "Beranda" | "Informasi & Panduan" | "Lacak Laporan" | "Pusat Bantuan" | "Pendampingan Psikologis" | "Bantuan Hukum"
 type Role = "admin" | "psychologist" | "legal"
 type SupportType = "Psikolog" | "Hukum"
@@ -177,9 +177,9 @@ function mapKasusSaya(item: Api.KasusSayaItem): ReportView {
   }
 }
 
-// ─────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 // Shared UI
-// ─────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 function Brand() {
   return (
     <div className="public-brand">
@@ -216,9 +216,9 @@ function Alert({ kind, children }: { kind: "success" | "error"; children: React.
   )
 }
 
-// ─────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 // Public pages
-// ─────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 function PublicHeader({
   page, navigate, startReport, login,
 }: {
@@ -328,7 +328,7 @@ function Tracker({ openChat, initialResult, onEmailFound }: {
         distributionStatus: lap.rujukan_aktif.length > 0 ? "Ditugaskan" : "Belum didistribusikan",
         statusDescription: lap.riwayat_status.length > 0 ? lap.riwayat_status[lap.riwayat_status.length - 1].keterangan : "Laporan diterima.",
         supportStarted: lap.status_laporan === "dalam_pendampingan",
-        history: lap.riwayat_status.map((r) => ({ label: `${r.status_sebelumnya ?? "—"} → ${r.status_baru}`, at: r.created_at, actor: "Satgas PPKS" })),
+        history: lap.riwayat_status.map((r) => ({ label: `${r.status_sebelumnya ?? "Ã¢â‚¬â€"} Ã¢â€ â€™ ${r.status_baru}`, at: r.created_at, actor: "Satgas PPKS" })),
         notes: [],
       }
       setResult(reportFromApi)
@@ -380,7 +380,7 @@ function Tracker({ openChat, initialResult, onEmailFound }: {
               <div className="timeline">
                 <h3>Riwayat status</h3>
                 {result.history.map((h, i) => (
-                  <div key={i}><i /><p><strong>{h.label}</strong><span>{h.at} · {h.actor}</span></p></div>
+                  <div key={i}><i /><p><strong>{h.label}</strong><span>{h.at} Ã‚Â· {h.actor}</span></p></div>
                 ))}
               </div>
               <Button kind="green" onClick={() => openChat(result)} icon="message">Buka chat privat</Button>
@@ -398,6 +398,7 @@ function PrivateChat({ report, back }: { report: ReportView; back: () => void })
     [loading, setLoading] = useState(false),
     [loadingMessages, setLoadingMessages] = useState(true),
     [apiError, setApiError] = useState("")
+  const bodyRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     let active = true
@@ -429,6 +430,10 @@ function PrivateChat({ report, back }: { report: ReportView; back: () => void })
     return () => { active = false }
   }, [report.id, report.data.email, report.data.phone])
 
+  useEffect(() => {
+    if (bodyRef.current) bodyRef.current.scrollTop = bodyRef.current.scrollHeight
+  }, [messages])
+
   const send = async (e: FormEvent) => {
     e.preventDefault()
     if (!draft.trim() || loading) return
@@ -452,13 +457,13 @@ function PrivateChat({ report, back }: { report: ReportView; back: () => void })
 
   return (
     <main className="public-subpage chat-page">
-      <button className="back-link" onClick={back}>← Kembali</button>
+      <button className="back-link" onClick={back}>Ã¢â€ Â Kembali</button>
       <div className="chat-shell">
         <header>
-          <div><span>CHAT PRIVAT · {report.id}</span><h2>{report.id}</h2></div>
+          <div><span>CHAT PRIVAT Ã‚Â· {report.id}</span><h2>{report.id}</h2></div>
           <b><i /> Akses terverifikasi</b>
         </header>
-        <div className="public-chat-body">
+        <div ref={bodyRef} className="public-chat-body">
           {loadingMessages && <Empty title="Memuat pesan" text="Mengambil percakapan dari server." />}
           {!loadingMessages && !apiError && messages.length === 0 && <Empty title="Belum ada pesan" text="Pesan yang dikirim akan muncul di sini." />}
           {messages.map((m, i) => (
@@ -478,9 +483,9 @@ function PrivateChat({ report, back }: { report: ReportView; back: () => void })
   )
 }
 
-// ─────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 // Halaman Pendampingan Psikologis (publik)
-// ─────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 function PendampinganPsikologisPage({ back }: { back: () => void }) {
   return (
     <main className="public-subpage">
@@ -525,7 +530,7 @@ function PendampinganPsikologisPage({ back }: { back: () => void }) {
           </div>
         </section>
         <div style={{ display: "flex", gap: 10, justifyContent: "center", marginTop: 8 }}>
-          <Button kind="outline" onClick={back}>← Kembali ke Beranda</Button>
+          <Button kind="outline" onClick={back}>Ã¢â€ Â Kembali ke Beranda</Button>
           <Button kind="green" icon="arrow" onClick={back}>Buat Laporan</Button>
         </div>
       </div>
@@ -533,9 +538,9 @@ function PendampinganPsikologisPage({ back }: { back: () => void }) {
   )
 }
 
-// ─────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 // Halaman Bantuan Hukum (publik)
-// ─────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 function BantuanHukumPage({ back }: { back: () => void }) {
   return (
     <main className="public-subpage">
@@ -579,7 +584,7 @@ function BantuanHukumPage({ back }: { back: () => void }) {
           </div>
         </section>
         <div style={{ display: "flex", gap: 10, justifyContent: "center", marginTop: 8 }}>
-          <Button kind="outline" onClick={back}>← Kembali ke Beranda</Button>
+          <Button kind="outline" onClick={back}>Ã¢â€ Â Kembali ke Beranda</Button>
           <Button kind="green" icon="arrow" onClick={back}>Buat Laporan</Button>
         </div>
       </div>
@@ -636,10 +641,10 @@ function HelpCenter() {
   )
 }
 
-// ─────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 // Staff Login
-// ─────────────────────────────────────────────
-function StaffLogin({ enter, close }: { enter: (r: Role, info: PetugasInfo) => void; close: () => void }) {
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+function StaffLogin({ enter, close, sessionChanged }: { enter: (r: Role, info: PetugasInfo) => void; close: () => void; sessionChanged: boolean }) {
   const [show, setShow] = useState(false),
     [loading, setLoading] = useState<Role | "login" | null>(null),
     [error, setError] = useState(""),
@@ -680,16 +685,17 @@ function StaffLogin({ enter, close }: { enter: (r: Role, info: PetugasInfo) => v
 
   return (
     <div className="login-screen">
-      <button className="login-back" onClick={close}>← Kembali ke area publik</button>
+      <button className="login-back" onClick={close}>Ã¢â€ Â Kembali ke area publik</button>
       <section className="login-card">
         <Brand />
         <div className="auth-tag">LOGIN PETUGAS</div>
         <h1>Masuk ke ruang kerja</h1>
         <p>Login menggunakan akun backend, atau pilih akun simulasi di bawah.</p>
-        <label>USERNAME ATAU EMAIL<input value={username} onChange={(e) => setUsername(e.target.value)} placeholder="siti.rahma@uinsa.ac.id" disabled={!!loading} /></label>
+        {sessionChanged && <Alert kind="error">Sesi petugas berubah di tab lain. Silakan masuk kembali.</Alert>}
+        <label>USERNAME ATAU EMAIL<input value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Username atau email petugas" disabled={!!loading} /></label>
         <label>PASSWORD
           <div>
-            <input type={show ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" disabled={!!loading} onKeyDown={(e) => e.key === "Enter" && tryLogin()} />
+            <input type={show ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢" disabled={!!loading} onKeyDown={(e) => e.key === "Enter" && tryLogin()} />
             <button type="button" onClick={() => setShow(!show)}>{show ? "Sembunyikan" : "Tampilkan"}</button>
           </div>
         </label>
@@ -699,15 +705,15 @@ function StaffLogin({ enter, close }: { enter: (r: Role, info: PetugasInfo) => v
           <span>AKUN SIMULASI (tanpa backend)</span>
           <button onClick={() => demo("admin")} disabled={!!loading}>
             <b>Admin PPKS</b>
-            <small>{loading === "admin" ? "Memuat..." : "Masuk dashboard admin →"}</small>
+            <small>{loading === "admin" ? "Memuat..." : "Masuk dashboard admin Ã¢â€ â€™"}</small>
           </button>
           <button onClick={() => demo("psychologist")} disabled={!!loading}>
             <b>Pendamping Psikolog</b>
-            <small>{loading === "psychologist" ? "Memuat..." : "Masuk dashboard psikolog →"}</small>
+            <small>{loading === "psychologist" ? "Memuat..." : "Masuk dashboard psikolog Ã¢â€ â€™"}</small>
           </button>
           <button onClick={() => demo("legal")} disabled={!!loading}>
             <b>Pendamping Hukum</b>
-            <small>{loading === "legal" ? "Memuat..." : "Masuk dashboard hukum →"}</small>
+            <small>{loading === "legal" ? "Memuat..." : "Masuk dashboard hukum Ã¢â€ â€™"}</small>
           </button>
         </div>
       </section>
@@ -715,9 +721,9 @@ function StaffLogin({ enter, close }: { enter: (r: Role, info: PetugasInfo) => v
   )
 }
 
-// ─────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 // Internal Portal (admin & pendamping)
-// ─────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 const adminMenu: InternalPage[] = ["Dashboard", "Daftar Laporan", "Kelola Pengguna", "Chat", "Statistik Kasus", "Report", "Lokasi Kampus"]
 const counselorMenu: InternalPage[] = ["Dashboard", "Kasus Ditugaskan", "Chat", "Pendampingan"]
 
@@ -820,9 +826,9 @@ function InternalPortal({ role, petugas, logout }: {
   )
 }
 
-// ─────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 // Dashboard
-// ─────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 function Dashboard({ role, open }: { role: Role; open: (r: ReportView) => void }) {
   const [apiStats, setApiStats] = useState<Record<string, number> | null>(null)
   const [tren, setTren] = useState<{ bulan: string; total: number }[]>([])
@@ -948,9 +954,9 @@ function Dashboard({ role, open }: { role: Role; open: (r: ReportView) => void }
   )
 }
 
-// ─────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 // Daftar Laporan (tabel)
-// ─────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 function ReportListPage({ open, openChat, assigned = false }: {
   open: (r: ReportView) => void
   openChat?: (id: string) => void
@@ -1020,15 +1026,15 @@ function ReportListPage({ open, openChat, assigned = false }: {
             ))}
           </div>
         ) : <Empty title="Tidak ada data" text="Ubah pencarian atau filter." />}
-        <div className="pagination"><button disabled>←</button><b>1</b><button disabled>→</button></div>
+        <div className="pagination"><button disabled>Ã¢â€ Â</button><b>1</b><button disabled>Ã¢â€ â€™</button></div>
       </div>
     </main>
   )
 }
 
-// ─────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 // Detail Laporan
-// ─────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 function ReportDetail({ role, report, update, back }: {
   role: Role
   report: ReportView
@@ -1046,6 +1052,8 @@ function ReportDetail({ role, report, update, back }: {
   const [pendampingError, setPendampingError] = useState("")
   const [loadingAction, setLoadingAction] = useState(false)
   const [downloadingAttachmentId, setDownloadingAttachmentId] = useState<number | null>(null)
+  const [previewingAttachmentId, setPreviewingAttachmentId] = useState<number | null>(null)
+  const [preview, setPreview] = useState<{ url: string; name: string; mime: string } | null>(null)
   const [detail, setDetail] = useState<Api.LaporanDetail | null>(null)
   const [detailError, setDetailError] = useState("")
 
@@ -1066,6 +1074,12 @@ function ReportDetail({ role, report, update, back }: {
       })
     return () => { active = false }
   }, [report.idLaporan])
+
+  useEffect(() => {
+    return () => {
+      if (preview?.url) URL.revokeObjectURL(preview.url)
+    }
+  }, [preview])
 
   useEffect(() => {
     const bidang: "psikolog" | "hukum" = referralType === "Psikolog" ? "psikolog" : "hukum"
@@ -1117,6 +1131,29 @@ function ReportDetail({ role, report, update, back }: {
     } finally {
       setDownloadingAttachmentId(null)
     }
+  }
+
+  const handlePreviewAttachment = async (attachment: Api.LampiranItem) => {
+    setPreviewingAttachmentId(attachment.id_lampiran)
+    try {
+      const blob = await Api.downloadLampiran(attachment.id_lampiran)
+      if (preview?.url) URL.revokeObjectURL(preview.url)
+      setPreview({
+        url: URL.createObjectURL(blob),
+        name: attachment.nama_file_asli,
+        mime: attachment.tipe_mime,
+      })
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Gagal membuka lampiran.")
+      setNoticeKind("error")
+    } finally {
+      setPreviewingAttachmentId(null)
+    }
+  }
+
+  const closePreview = () => {
+    if (preview?.url) URL.revokeObjectURL(preview.url)
+    setPreview(null)
   }
 
   const handleVerifikasi = async () => {
@@ -1182,12 +1219,12 @@ function ReportDetail({ role, report, update, back }: {
   }
 
   const infoRow = (label: string, value: string) => (
-    <div key={label}><dt>{label}</dt><dd>{value || "—"}</dd></div>
+    <div key={label}><dt>{label}</dt><dd>{value || "Ã¢â‚¬â€"}</dd></div>
   )
 
   return (
     <main className="internal-content">
-      <button className="back-link" onClick={back}>← Kembali</button>
+      <button className="back-link" onClick={back}>Ã¢â€ Â Kembali</button>
       {notice && <Alert kind={noticeKind}>{notice}</Alert>}
       {detailError && <Alert kind="error">{detailError}</Alert>}
       <div className="detail-layout">
@@ -1233,13 +1270,22 @@ function ReportDetail({ role, report, update, back }: {
                     {detail.lampiran.map((attachment) => (
                       <div className="attachment-row" key={attachment.id_lampiran}>
                         <span>{attachment.nama_file_asli}</span>
-                        <Button
-                          kind="outline"
-                          disabled={downloadingAttachmentId !== null}
-                          onClick={() => handleDownloadAttachment(attachment)}
-                        >
-                          {downloadingAttachmentId === attachment.id_lampiran ? "Mengunduh..." : "Unduh"}
-                        </Button>
+                        <div className="attachment-actions">
+                          <Button
+                            kind="outline"
+                            disabled={previewingAttachmentId !== null || downloadingAttachmentId !== null}
+                            onClick={() => handlePreviewAttachment(attachment)}
+                          >
+                            {previewingAttachmentId === attachment.id_lampiran ? "Membuka..." : "Lihat"}
+                          </Button>
+                          <Button
+                            kind="outline"
+                            disabled={downloadingAttachmentId !== null || previewingAttachmentId !== null}
+                            onClick={() => handleDownloadAttachment(attachment)}
+                          >
+                            {downloadingAttachmentId === attachment.id_lampiran ? "Mengunduh..." : "Unduh"}
+                          </Button>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -1247,7 +1293,7 @@ function ReportDetail({ role, report, update, back }: {
               )}
               {role === "admin" && detail.email_pelapor_plain && (
                 <>
-                  <h3>Kontak pelapor · terbatas</h3>
+                  <h3>Kontak pelapor Ã‚Â· terbatas</h3>
                   <div className="contact-restricted">{detail.no_hp_plain} {detail.email_pelapor_plain}</div>
                 </>
               )}
@@ -1278,7 +1324,7 @@ function ReportDetail({ role, report, update, back }: {
                     {pendampingList.length === 0 && <option value="">{loadingPendamping ? "Memuat daftar..." : "Tidak ada pendamping tersedia"}</option>}
                     {pendampingList.map((item) => (
                       <option value={item.id_petugas.toString()} key={item.id_petugas} disabled={!item.is_tersedia}>
-                        {item.nama_lengkap} · {item.jenis_kelamin === "perempuan" ? "P" : "L"} · {item.is_tersedia ? "Tersedia" : "Tidak tersedia"}
+                        {item.nama_lengkap} Ã‚Â· {item.jenis_kelamin === "perempuan" ? "P" : "L"} Ã‚Â· {item.is_tersedia ? "Tersedia" : "Tidak tersedia"}
                       </option>
                     ))}
                   </select>
@@ -1316,7 +1362,7 @@ function ReportDetail({ role, report, update, back }: {
                     }
                     const dari = h.status_sebelumnya ? (labelMap[h.status_sebelumnya] ?? h.status_sebelumnya) : "Awal"
                     const ke = labelMap[h.status_baru] ?? h.status_baru
-                    return `${dari} → ${ke}`
+                    return `${dari} Ã¢â€ â€™ ${ke}`
                   })()}
                 </strong>
                 <span>{h.keterangan}</span>
@@ -1332,13 +1378,43 @@ function ReportDetail({ role, report, update, back }: {
           </section>
         </aside>
       </div>
+      {preview && (
+        <div className="attachment-modal-backdrop" role="presentation" onClick={closePreview}>
+          <div className="attachment-modal" role="dialog" aria-modal="true" aria-label={preview.name} onClick={(event) => event.stopPropagation()}>
+            <div className="attachment-modal-header">
+              <strong>{preview.name}</strong>
+              <button type="button" className="attachment-modal-close" onClick={closePreview} aria-label="Tutup">Ãƒâ€”</button>
+            </div>
+            <div className="attachment-modal-body">
+              {preview.mime.startsWith("image/") && (
+                <img src={preview.url} alt={preview.name} />
+              )}
+              {preview.mime === "application/pdf" && (
+                <iframe src={preview.url} title={preview.name} />
+              )}
+              {preview.mime.startsWith("audio/") && (
+                <audio controls src={preview.url}>Browser tidak mendukung pemutar audio.</audio>
+              )}
+              {preview.mime.startsWith("video/") && (
+                <video controls src={preview.url}>Browser tidak mendukung pemutar video.</video>
+              )}
+              {!preview.mime.startsWith("image/")
+                && preview.mime !== "application/pdf"
+                && !preview.mime.startsWith("audio/")
+                && !preview.mime.startsWith("video/") && (
+                  <p>Pratinjau tidak tersedia untuk tipe file ini. Gunakan tombol Unduh.</p>
+                )}
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   )
 }
 
-// ─────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 // Statistik
-// ─────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 function Stats() {
   const [apiStats, setApiStats] = useState<Record<string, number> | null>(null)
   const [tren, setTren] = useState<{ bulan: string; total: number }[]>([])
@@ -1403,9 +1479,9 @@ function Stats() {
   )
 }
 
-// ─────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 // Report & Ekspor
-// ─────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 function FlexibleReport() {
   const [periodeMulai, setPeriodeMulai] = useState(""),
     [periodeSelesai, setPeriodeSelesai] = useState(""),
@@ -1419,7 +1495,7 @@ function FlexibleReport() {
     try {
       const res = await Api.eksporReport(periodeMulai, periodeSelesai)
       setEksporData({ total_data: res.total_data, nama_file: res.nama_file })
-      setEksporMsg(`Log ekspor dicatat ke database: ${res.nama_file} · ${res.total_data} laporan.`)
+      setEksporMsg(`Log ekspor dicatat ke database: ${res.nama_file} Ã‚Â· ${res.total_data} laporan.`)
       setEksporStatus("done")
     } catch (e) {
       setEksporMsg(e instanceof Api.ApiError && e.status !== 0 ? e.message : "Backend tidak terjangkau. Pastikan server berjalan.")
@@ -1429,7 +1505,7 @@ function FlexibleReport() {
 
   return (
     <main className="internal-content">
-      <div className="data-label">DATA DARI DATABASE · ANONIM / AGREGAT</div>
+      <div className="data-label">DATA DARI DATABASE Ã‚Â· ANONIM / AGREGAT</div>
       <div className="report-filters">
         <label>DARI TANGGAL<input type="date" value={periodeMulai} max={periodeSelesai || undefined} onChange={(e) => setPeriodeMulai(e.target.value)} /></label>
         <label>SAMPAI TANGGAL<input type="date" value={periodeSelesai} min={periodeMulai || undefined} onChange={(e) => setPeriodeSelesai(e.target.value)} /></label>
@@ -1443,23 +1519,23 @@ function FlexibleReport() {
           <Brand />
           <span>REPORT PENANGANAN</span>
           <h1>Ringkasan Laporan<br />Satgas PPKS</h1>
-          <p>{periodeMulai && periodeSelesai ? `Periode: ${periodeMulai} s/d ${periodeSelesai} · Data anonim` : "Pilih rentang tanggal untuk ekspor"}</p>
+          <p>{periodeMulai && periodeSelesai ? `Periode: ${periodeMulai} s/d ${periodeSelesai} Ã‚Â· Data anonim` : "Pilih rentang tanggal untuk ekspor"}</p>
         </div>
         <div className="annual-numbers">
-          <div><strong>{eksporData?.total_data ?? "—"}</strong><span>Laporan diekspor</span></div>
-          <div><strong>{periodeMulai || "—"}</strong><span>Dari tanggal</span></div>
-          <div><strong>{periodeSelesai || "—"}</strong><span>Sampai tanggal</span></div>
+          <div><strong>{eksporData?.total_data ?? "Ã¢â‚¬â€"}</strong><span>Laporan diekspor</span></div>
+          <div><strong>{periodeMulai || "Ã¢â‚¬â€"}</strong><span>Dari tanggal</span></div>
+          <div><strong>{periodeSelesai || "Ã¢â‚¬â€"}</strong><span>Sampai tanggal</span></div>
         </div>
-        {eksporData && <p style={{ padding: "12px 28px", fontSize: "10px", color: "var(--text)" }}>Permintaan ringkasan tercatat: {eksporData.nama_file} · {eksporData.total_data} laporan.</p>}
+        {eksporData && <p style={{ padding: "12px 28px", fontSize: "10px", color: "var(--text)" }}>Permintaan ringkasan tercatat: {eksporData.nama_file} Ã‚Â· {eksporData.total_data} laporan.</p>}
         {!eksporData && <p style={{ padding: "12px 28px", fontSize: "10px", color: "var(--text)" }}>Pilih rentang tanggal untuk melihat ringkasan laporan.</p>}
       </section>
     </main>
   )
 }
 
-// ─────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 // Kelola Pengguna
-// ─────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 function KelolaPengguna() {
   const [list, setList] = useState<Api.PenggunaItem[]>([])
   const [loading, setLoading] = useState(false)
@@ -1640,9 +1716,9 @@ function KelolaPengguna() {
   )
 }
 
-// ─────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 // Chat Internal
-// ─────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 function InternalChat({ initialId = "" }: { initialId?: string }) {
   const [query, setQuery] = useState(""),
     [draft, setDraft] = useState(""),
@@ -1718,12 +1794,12 @@ function InternalChat({ initialId = "" }: { initialId?: string }) {
         </aside>
         <section>
           <header>
-            <span>CHAT KASUS · LIVE</span>
-            <h2>{apiRuang.find((r) => r.id_ruang === selectedRuangId)?.nomor_tiket ?? "—"}</h2>
+            <span>CHAT KASUS Ã‚Â· LIVE</span>
+            <h2>{apiRuang.find((r) => r.id_ruang === selectedRuangId)?.nomor_tiket ?? "Ã¢â‚¬â€"}</h2>
           </header>
           <label className="chat-search" style={{ padding: "0 1rem" }}><Icon name="search" size={15} /><input value={pesanSearch} onChange={(e) => setPesanSearch(e.target.value)} placeholder="Cari isi pesan..." /></label>
           {chatError && <div className="form-alert error" style={{ margin: "8px 12px" }}><Icon name="help" size={14} /> {chatError}</div>}
-          <div ref={bodyRef} style={{ flex: 1, background: "#f7f9f7", padding: "16px", overflowY: "auto", display: "flex", flexDirection: "column", gap: 8, minHeight: 0 }}>
+          <div ref={bodyRef} className="internal-chat-messages" style={{ flex: 1, background: "#f7f9f7", padding: "16px", overflowY: "auto", display: "flex", flexDirection: "column", gap: 8, minHeight: 0 }}>
             {apiPesan.map((m) => (
               <div className={`message ${m.peran_pengirim !== "pelapor" ? "mine" : ""}`} key={m.id_pesan}>
                 <small className="msg-sender">{m.nama_tampilan_pengirim}</small>
@@ -1743,9 +1819,9 @@ function InternalChat({ initialId = "" }: { initialId?: string }) {
   )
 }
 
-// ─────────────────────────────────────────────
-// Pendampingan Page (pengganti Notes) — UC-16..18
-// ─────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// Pendampingan Page (pengganti Notes) Ã¢â‚¬â€ UC-16..18
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
 /**
  * State lokal yang merepresentasikan satu kasus pendampingan
@@ -1769,7 +1845,7 @@ function PendampinganPage({
 }: {
   role: Role
 }) {
-  // ── Daftar kasus dari DB ──────────────────────────────────────────
+  // Ã¢â€â‚¬Ã¢â€â‚¬ Daftar kasus dari DB Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
   const [kasusList, setKasusList] = useState<KasusLokal[]>([])
   const [loadingKasus, setLoadingKasus] = useState(false)
   const [kasusError, setKasusError] = useState("")
@@ -1777,13 +1853,13 @@ function PendampinganPage({
   const [notice, setNotice] = useState("")
   const [noticeKind, setNoticeKind] = useState<"success" | "error">("success")
 
-  // ── Sesi ─────────────────────────────────────────────────────────
+  // Ã¢â€â‚¬Ã¢â€â‚¬ Sesi Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
   const jenisSesiOptions = role === "legal" ? JENIS_SESI_HUKUM : JENIS_SESI_PSIKOLOG
   const [jenisSesi, setJenisSesi] = useState(jenisSesiOptions[0])
   const [loadingMulai, setLoadingMulai] = useState(false)
   const [loadingSelesai, setLoadingSelesai] = useState(false)
 
-  // ── Catatan ───────────────────────────────────────────────────────
+  // Ã¢â€â‚¬Ã¢â€â‚¬ Catatan Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
   const [catatanResume, setCatatanResume] = useState("")
   const [catatanProgres, setCatatanProgres] = useState("")
   const [catatanRencana, setCatatanRencana] = useState("")
@@ -1792,7 +1868,7 @@ function PendampinganPage({
   const [loadingCatatan, setLoadingCatatan] = useState(false)
   const [catatanSaved, setCatatanSaved] = useState(false)
 
-  // ── Chat privat ───────────────────────────────────────────────────
+  // Ã¢â€â‚¬Ã¢â€â‚¬ Chat privat Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
   const [draftPesan, setDraftPesan] = useState("")
   const [pesanList, setPesanList] = useState<Api.PesanItem[]>([])
   const [loadingPesan, setLoadingPesan] = useState(false)
@@ -1804,7 +1880,7 @@ function PendampinganPage({
     setTimeout(() => setNotice(""), 4000)
   }
 
-  // ── Muat kasus dari DB ────────────────────────────────────────────
+  // Ã¢â€â‚¬Ã¢â€â‚¬ Muat kasus dari DB Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
   const muatKasus = () => {
     setLoadingKasus(true)
     setKasusError("")
@@ -1836,7 +1912,7 @@ function PendampinganPage({
 
   const kasus = kasusList.find((k) => k.idPenugasan === selectedId) ?? null
 
-  // ── Muat pesan ruang chat saat kasus berubah ───────────────────────
+  // Ã¢â€â‚¬Ã¢â€â‚¬ Muat pesan ruang chat saat kasus berubah Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
   useEffect(() => {
     if (!kasus?.idRuangChat) { setPesanList([]); return }
     setLoadingPesan(true)
@@ -1853,7 +1929,7 @@ function PendampinganPage({
     if (chatBodyRef.current) chatBodyRef.current.scrollTop = chatBodyRef.current.scrollHeight
   }, [pesanList])
 
-  // ── Mulai pendampingan ─────────────────────────────────────────────
+  // Ã¢â€â‚¬Ã¢â€â‚¬ Mulai pendampingan Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
   const handleMulai = async () => {
     if (!kasus) return
     setLoadingMulai(true)
@@ -1871,7 +1947,7 @@ function PendampinganPage({
     }
   }
 
-  // ── Simpan catatan ─────────────────────────────────────────────────
+  // Ã¢â€â‚¬Ã¢â€â‚¬ Simpan catatan Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
   const handleSimpanCatatan = async (e: FormEvent) => {
     e.preventDefault()
     if (!kasus || !catatanResume.trim()) return
@@ -1898,7 +1974,7 @@ function PendampinganPage({
     }
   }
 
-  // ── Kirim pesan chat ───────────────────────────────────────────────
+  // Ã¢â€â‚¬Ã¢â€â‚¬ Kirim pesan chat Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
   const handleKirimPesan = async (e: FormEvent) => {
     e.preventDefault()
     if (!draftPesan.trim() || !kasus?.idRuangChat) return
@@ -1913,10 +1989,10 @@ function PendampinganPage({
     }
   }
 
-  // ── Selesaikan pendampingan ────────────────────────────────────────
+  // Ã¢â€â‚¬Ã¢â€â‚¬ Selesaikan pendampingan Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
   const handleSelesai = async () => {
     if (!kasus || !kasus.idPendampingan) { notify("ID pendampingan belum tersedia. Muat ulang halaman.", "error"); return }
-    if (!confirm(`Selesaikan pendampingan untuk kasus ${kasus.nomorTiket}?\n\nTindakan ini akan:\n• Mengarsipkan ruang chat\n• Memperbarui status laporan ke "selesai" (jika tidak ada rujukan aktif lain)\n• Mencatat ke riwayat_status_laporan dan audit_aktivitas`)) return
+    if (!confirm(`Selesaikan pendampingan untuk kasus ${kasus.nomorTiket}?\n\nTindakan ini akan:\nÃ¢â‚¬Â¢ Mengarsipkan ruang chat\nÃ¢â‚¬Â¢ Memperbarui status laporan ke "selesai" (jika tidak ada rujukan aktif lain)\nÃ¢â‚¬Â¢ Mencatat ke riwayat_status_laporan dan audit_aktivitas`)) return
     setLoadingSelesai(true)
     try {
       const res = await Api.selesaikanPendampingan(kasus.idPendampingan)
@@ -1938,7 +2014,7 @@ function PendampinganPage({
   const noteLabel = role === "legal" ? "Catatan Hukum" : "Catatan Psikolog"
   const bidangLabel = role === "legal" ? "Hukum" : "Psikolog"
 
-  // ── Statistik ringkas ──────────────────────────────────────────────
+  // Ã¢â€â‚¬Ã¢â€â‚¬ Statistik ringkas Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
   const statTugaskan = kasusList.filter((k) => k.statusPenugasan === "ditugaskan").length
   const statAktif    = kasusList.filter((k) => k.statusSesi === "berlangsung").length
   const statSelesai  = kasusList.filter((k) => k.statusPenugasan === "selesai").length
@@ -1946,7 +2022,7 @@ function PendampinganPage({
   return (
     <main className="internal-content">
       <div className="data-label" style={{ marginBottom: 12 }}>
-        {`TERHUBUNG DATABASE · BIDANG ${bidangLabel.toUpperCase()}`}
+        {`TERHUBUNG DATABASE Ã‚Â· BIDANG ${bidangLabel.toUpperCase()}`}
       </div>
 
       {/* Notifikasi */}
@@ -1969,7 +2045,7 @@ function PendampinganPage({
 
       <div className="detail-layout" style={{ gridTemplateColumns: "1fr 360px" }}>
 
-        {/* ── Kolom kiri: daftar kasus + tindakan ── */}
+        {/* Ã¢â€â‚¬Ã¢â€â‚¬ Kolom kiri: daftar kasus + tindakan Ã¢â€â‚¬Ã¢â€â‚¬ */}
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
 
           {/* Daftar kasus */}
@@ -1990,7 +2066,7 @@ function PendampinganPage({
                     <span>
                       <strong>{k.nomorTiket}</strong>
                       <small style={{ display: "block", color: "var(--text)", fontSize: "9px", marginTop: 2 }}>
-                        {k.namaJenis} · {k.tanggalKejadian}
+                        {k.namaJenis} Ã‚Â· {k.tanggalKejadian}
                       </small>
                     </span>
                     <span style={{ display: "flex", flexDirection: "column", gap: 3, alignItems: "flex-end" }}>
@@ -2035,7 +2111,7 @@ function PendampinganPage({
               {isSesiAktif && (
                 <div className="sesi-active-badge">
                   <Icon name="check" size={14} />
-                  <span>Sesi aktif · <b>{jenisSesi}</b> · Kasus {kasus.nomorTiket}</span>
+                  <span>Sesi aktif Ã‚Â· <b>{jenisSesi}</b> Ã‚Â· Kasus {kasus.nomorTiket}</span>
                 </div>
               )}
 
@@ -2050,7 +2126,7 @@ function PendampinganPage({
               <section className="internal-card">
                 <div className="card-heading" style={{ marginBottom: 12 }}>
                   <div>
-                    <span>{noteLabel.toUpperCase()} · RAHASIA (akses_terbatas = 1)</span>
+                    <span>{noteLabel.toUpperCase()} Ã‚Â· RAHASIA (akses_terbatas = 1)</span>
                     <h2>Catatan sesi pendampingan</h2>
                   </div>
                 </div>
@@ -2112,10 +2188,10 @@ function PendampinganPage({
           )}
         </div>
 
-        {/* ── Kolom kanan: Chat privat ── */}
+        {/* Ã¢â€â‚¬Ã¢â€â‚¬ Kolom kanan: Chat privat Ã¢â€â‚¬Ã¢â€â‚¬ */}
         <aside style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           <section className="internal-card" style={{ flex: 1, display: "flex", flexDirection: "column", minHeight: 400 }}>
-            <Heading overline="CHAT PRIVAT PENDAMPING–PELAPOR" title={kasus ? kasus.nomorTiket : "Pilih kasus"} />
+            <Heading overline="CHAT PRIVAT PENDAMPINGÃ¢â‚¬â€œPELAPOR" title={kasus ? kasus.nomorTiket : "Pilih kasus"} />
             {!kasus ? (
               <Empty title="Pilih kasus" text="Klik salah satu kasus di sebelah kiri untuk membuka ruang chat." />
             ) : !kasus.idRuangChat ? (
@@ -2163,9 +2239,9 @@ function PendampinganPage({
   )
 }
 
-// ─────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 // Footer
-// ─────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 function Footer() {
   return (
     <footer className="public-footer">
@@ -2175,9 +2251,9 @@ function Footer() {
   )
 }
 
-// ─────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 // Root component
-// ─────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 export default function Prototype() {
   const [page, setPage] = useState<PublicPage>("Beranda"),
     [wizard, setWizard] = useState(false),
@@ -2187,7 +2263,8 @@ export default function Prototype() {
     [chat, setChat] = useState<ReportView | null>(null),
     // Simpan hasil verifikasi lacak agar tidak perlu isi ulang saat kembali dari chat
     [trackerResult, setTrackerResult] = useState<ReportView | null>(null),
-    [trackerEmail, setTrackerEmail] = useState("")
+    [trackerEmail, setTrackerEmail] = useState(""),
+    [sessionChanged, setSessionChanged] = useState(false)
 
   const nav = (p: PublicPage) => {
     setPage(p)
@@ -2201,11 +2278,26 @@ export default function Prototype() {
     setChat(r)
   }
 
+  useEffect(() => {
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key !== "ppks_token") return
+      setRole(null)
+      setPetugas(null)
+      setChat(null)
+      setLoginScreen(true)
+      setSessionChanged(true)
+    }
+
+    window.addEventListener("storage", handleStorage)
+    return () => window.removeEventListener("storage", handleStorage)
+  }, [])
+
   if (loginScreen && !role)
     return (
       <StaffLogin
-        close={() => setLoginScreen(false)}
-        enter={(r, info) => { setRole(r); setPetugas(info); setLoginScreen(false) }}
+        close={() => { setLoginScreen(false); setSessionChanged(false) }}
+        sessionChanged={sessionChanged}
+        enter={(r, info) => { setRole(r); setPetugas(info); setLoginScreen(false); setSessionChanged(false) }}
       />
     )
 
